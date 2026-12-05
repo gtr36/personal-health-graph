@@ -1,5 +1,5 @@
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: skill
 name: Health Memo
 description: Amazon-style 6-pager health briefing. Narrative synthesis of all health data into a structured decision document with hypotheses, evidence, and action plan.
@@ -28,12 +28,17 @@ reads:
   - integrations/nutrition/*.md
   - DOCTOR_QS.md
   - EXPENSES.md
+writes:
+  - DOCTOR_QS.md (Decision Register items that become questions for a prescriber or clinician)
+  - GENETICS.md (only to record a result as "not reviewed at the user's request")
 default_range: all available data
 output_format: narrative memo (6-page equivalent)
 saves_to: reports/health_memo_YYYY-MM-DD.md (also .docx or .pdf)
 ---
 
 # Skill: Health Memo
+
+> **Safety stop.** If anything the user says, or any recent entry in the files you read, suggests current thoughts of suicide, self-harm, or harming someone else, or symptoms of a medical emergency happening now, stop the task and follow `skills/SAFETY.md`. If you cannot open that file, tell the user to call their local emergency number now (911 in the US and Canada, 112 in the EU, 999 in the UK, 000 in Australia; in the US and Canada, call or text 988 for a mental health crisis), and do not continue the task.
 
 ## Purpose
 Generate a comprehensive narrative health briefing modeled after the Amazon 6-pager format: a structured, data-dense document written in complete prose (no bullet points in the body) that synthesizes all available health data into a coherent story. The memo should be the kind of document you could hand to a new physician, a health advisor, or a trusted friend and they would understand your complete health picture without asking follow-up questions.
@@ -51,6 +56,10 @@ Generate a comprehensive narrative health briefing modeled after the Amazon 6-pa
 - **Decision-oriented.** The memo ends with specific decisions to make, not vague observations.
 
 ## Instructions for LLM
+
+Compute every number the memo reports that takes more than reading a single value (averages, trends, percent changes, counts of days, unit conversions) with code when you can run it, and note in Appendix A which numbers were computed. If you cannot run code, say so and show the arithmetic so a reader can check it.
+
+**Red flags first.** Before building the memo, screen the logs and records for a red-flag symptom that no clinician has heard about, as `skills/SAFETY.md` defines it. If you find one, open the memo with it and recommend prompt clinical evaluation. Never fold it into a theme, a hypothesis, or a pattern to watch.
 
 ### Step 1: Full data inventory
 Read all available files. Before writing anything, build an internal inventory:
@@ -124,7 +133,7 @@ Do not try to cover everything. Identify the themes that:
 [Numbered list of the 5-10 most important unresolved questions, each with a brief note on what data or action would resolve it.]
 
 ## Decision Register
-[A table of specific decisions to be made, with the relevant evidence summary and a recommended action.]
+[A table of specific decisions to be made, with the relevant evidence summary and a recommended action. Recommended actions may cover supplements, tracking, tests to ask about, and protocol changes. A decision about a prescription medication, or about a supplement a clinician started or dosed, appears only as a question for the prescriber or that clinician (queued in DOCTOR_QS.md), never as a recommended action.]
 
 | Decision | Evidence Summary | Recommended Action | Priority |
 |----------|------------------|--------------------|----------|
@@ -142,13 +151,14 @@ Do not try to cover everything. Identify the themes that:
 
 ### Writing standards
 - **Prose quality:** Write at the level of a well-edited case study in a medical journal's "Clinical Problem-Solving" series. Clear, precise, no filler.
-- **Data citation:** When referencing a specific value, include the date and source. Example: "Vitamin D (25-OH) rose from 28 ng/mL (Feb 2026, Function Health) to 48 ng/mL (Aug 2026, Quest), consistent with the 5,000 IU daily supplementation started in January."
+- **Data citation:** When referencing a specific value, include the date and source, and say when two values come from different labs or methods. Example: "[Biomarker] changed from [value] ([month year], [lab]) to [value] ([month year], [lab]); the labs used different methods, so the change is approximate."
 - **Confidence calibration:** High = multiple independent data sources converge, consistent over time, plausible mechanism. Medium = supported by data but with confounders, limited time window, or single data source. Low = suggestive pattern but insufficient data, or contradicted by some evidence.
 - **No diagnosis.** The memo describes observations, patterns, and evidence-based hypotheses. It does not diagnose. Phrases like "consistent with," "suggestive of," and "warrants investigation for" are appropriate. "You have X" is not.
 - **Intellectual honesty.** If the data doesn't support a conclusion, say so. If a prior hypothesis was wrong, say so. The memo's credibility depends on its willingness to say "I don't know" or "I was wrong."
 
-### Important notes
+## Important notes
 - This is the highest-effort skill in Personal Health Graph. Read every file before writing.
+- Serious genetic results, only with consent: report APOE or a high-penetrance disease gene result (for example BRCA1 or BRCA2) only if the user chose to receive it. If GENETICS.md records no choice, ask first and say briefly what such a result can mean (if you cannot ask, leave it out); if they decline, record "not reviewed at the user's request" there and leave it out. Present an accepted result as a risk association, not a prediction, with a question for a clinician or genetic counselor. Any rare variant call from consumer array data, and any call in a gene on the current ACMG secondary findings list, is UNCONFIRMED: never interpret risk from it or tell the user they carry a rare pathogenic variant on array data alone, and list it only as a question about confirmatory clinical-grade testing. The common HFE variants (C282Y and H63D) are the exception: read them under the HFE rule in GENETICS.md. Pharmacogenomic calls from consumer data are provisional: present each drug-gene pair as a question for the prescriber, citing the current CPIC guideline (clinpgx.org) or the FDA Table of Pharmacogenetic Associations, and never assign a CYP2D6 diplotype or metabolizer status from array or VCF data.
 - The memo should be readable in 15-20 minutes — roughly 2,500-4,000 words for the body (excluding appendices).
 - If data is sparse (< 90 days, < 2 lab panels, no genetics), state this upfront and adjust the scope accordingly. A shorter, honest memo is better than a padded one.
 - **Account for data-density bias.** Users log most heavily where they are most worried. Dense data in one area reflects attention, not necessarily incidence — weigh themes against logging density, and flag conclusions that may be artifacts of differential logging.

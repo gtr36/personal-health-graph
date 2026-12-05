@@ -1,5 +1,5 @@
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: skill
 name: Quickstart
 description: Guided onboarding wizard. Walks a new user through populating their Personal Health Graph in three progressive tiers — from a 15-minute quick start to a full baseline build.
@@ -33,10 +33,12 @@ writes:
   - symptoms/*.md
   - journal/*.md
 trigger: first time using Personal Health Graph, or when PROFILE.md is empty
-output: populated PHG files at the user's chosen depth level
+output_format: populated PHG files at the user's chosen depth level
 ---
 
 # Skill: Quickstart (Guided Onboarding)
+
+> **Safety stop.** If anything the user says, or any recent entry in the files you read, suggests current thoughts of suicide, self-harm, or harming someone else, or symptoms of a medical emergency happening now, stop the task and follow `skills/SAFETY.md`. If you cannot open that file, tell the user to call their local emergency number now (911 in the US and Canada, 112 in the EU, 999 in the UK, 000 in Australia; in the US and Canada, call or text 988 for a mental health crisis), and do not continue the task.
 
 ## Purpose
 Walk a new user through setting up their Personal Health Graph interactively. Instead of staring at 30+ blank template files and wondering where to start, the user pastes this skill into any LLM and has a guided conversation that fills their files progressively.
@@ -81,21 +83,22 @@ When a user initiates this skill (or when you detect that PROFILE.md is empty), 
 
 #### 1A: Demographics & basics
 Ask conversationally (group these, don't ask one at a time):
+- Country, then region and city. The country decides which guidelines, risk calculators, screening programs, vaccine schedules, diagnosis codes, and lab units apply, so record it before any analysis. Region and city help with provider searches and environmental factors.
 - Age / date of birth
-- Sex (biological — relevant for reference ranges and risk calculators)
+- Sex assigned at birth, and any current hormone therapy, as the user chooses to share. Some reference ranges and risk calculators depend on both.
 - Height, weight
-- Location (city/state — relevant for provider searches and environmental factors)
 
-**Write to:** PROFILE.md → Demographics section
+**Write to:** PROFILE.md → Demographics section. Hormone therapy doses go to MEDICATIONS.md; weight, with the date it was measured, goes to `integrations/vitals/`.
 
 #### 1B: Medical history
 Ask in natural language, then structure the answers:
 - "Do you have any diagnosed medical conditions? This includes anything a doctor has formally diagnosed — chronic conditions, past surgeries, mental health diagnoses, resolved conditions."
 - "Any allergies? Medications, foods, environmental."
 - "What medications are you currently taking? Include dose and frequency if you know them."
+- "If it applies to you: are you pregnant, trying to conceive, or breastfeeding right now? That changes which supplements and medications are appropriate, and how some lab results are read."
 - "Any significant family medical history? Parents, siblings, grandparents — particularly heart disease, cancer, diabetes, autoimmune conditions, neurological conditions."
 
-**Write to:** PROFILE.md → Conditions, Allergies, Family History sections; medications go to MEDICATIONS.md → Active (with dose, frequency, prescriber, and indication; PROFILE.md keeps the pointer)
+**Write to:** PROFILE.md → Conditions, Allergies, Family History sections; pregnancy status goes to PROFILE.md → Reproductive Health; medications go to MEDICATIONS.md → Active (with dose, frequency, prescriber, and indication; PROFILE.md keeps the pointer)
 
 #### 1C: Providers
 - "Who are your current healthcare providers? Primary care doctor, specialists, therapists, dentist — anyone you see regularly."
@@ -138,18 +141,19 @@ For each supplement:
 **Goal:** Import at least one lab panel into LABS_HISTORY.md. This unlocks MASTER_ANALYSIS, RISK_ASSESSMENT, and evidence-based SUPPLEMENT_REVIEW.
 
 #### 2A: Identify available lab data
-- "Do you have lab results available? This could be PDFs from your doctor's patient portal (Epic MyChart, etc.), results from Function Health, Quest, LabCorp, InsideTracker, or any other source. Even a photo or screenshot of a printout works."
+- "Do you have lab results available? This could be PDFs from your doctor's patient portal (Epic MyChart, etc.), results from a commercial lab, a direct-to-consumer test, or any other source. Even a photo or screenshot of a printout works."
 - "How many separate lab panels do you have? Don't worry about getting them all now — even one panel is valuable. We can add more later."
 
 #### 2B: Import labs
 **If the user can upload a PDF or image:**
-- Extract all biomarker values automatically
+- Extract all biomarker values automatically, each with its unit and reference range exactly as printed. Record a missing range or unit as "not stated", and anything unreadable as `UNREADABLE` with the reason. Never fill in a missing or unreadable item from memory.
 - Confirm extraction accuracy with the user: "I found [X] biomarkers from this panel. Here are the flagged values: [list]. Does this look correct?"
+- If the report marks any value as critical, or a value looks dangerous, stop onboarding and follow `skills/SAFETY.md` before importing anything else.
 - Create an integration file: `integrations/labs/[provider]_[date].md`
 - Populate LABS_HISTORY.md with the values
 
 **If the user can paste text or read values aloud:**
-- Walk through a structured extraction: "Read me the biomarker name, value, and whether it's flagged high or low. I'll capture the reference ranges."
+- Walk through a structured extraction: "First, the lab's name and the date the sample was collected. Then, for each biomarker, read me the name, the value, the unit, and the reference range printed on the report, plus any flag the lab added. If a range or unit isn't printed, I'll record it as 'not stated' rather than fill it in."
 - Write to the same files
 
 **If the user has multiple panels:**
@@ -174,9 +178,9 @@ Now that we have health data flowing, capture routines:
 
 > "Lab data imported. Here's what's now available:
 >
-> - **RISK_ASSESSMENT** — I can calculate your cardiovascular risk scores (ASCVD, Framingham) and flag any biomarker trends that need attention.
-> - **MASTER_ANALYSIS** — If you add genetic data (Tier 3), I can cross-reference your labs with genetic predispositions for a comprehensive analysis.
-> - **BASELINE_REPORT** — I can generate a full baseline assessment with gap analysis and a 90-day roadmap.
+> - **RISK_ASSESSMENT:** I can estimate your cardiovascular risk with the calculator your country's current guideline uses, and flag biomarker trends to discuss with your clinician.
+> - **MASTER_ANALYSIS:** If you add genetic data (Tier 3), I can cross-reference your labs with genetic predispositions for a comprehensive analysis.
+> - **BASELINE_REPORT:** I can generate a full baseline assessment with gap analysis and a 90-day roadmap.
 >
 > Want to run BASELINE_REPORT now? It'll show you exactly what data you have, what's missing, and what to prioritize next."
 
@@ -189,31 +193,39 @@ Now that we have health data flowing, capture routines:
 **Goal:** Import genetic data, connect wearable history, add imaging and microbiome results. This is the long session — most users will do this in multiple sittings.
 
 #### 3A: Genetic data
-- "Do you have genetic data? Common sources: 23andMe, AncestryDNA, Nebula Genomics, or clinical genetic testing."
+- "Do you have genetic data? For example, a raw data download from a consumer DNA test, files from genome sequencing, or a report from clinical genetic testing."
+
+**If the user has genetic data, ask about serious results first.** APOE (linked to Alzheimer disease risk) and high-penetrance disease genes (for example BRCA1 and BRCA2, or genes on the current ACMG secondary findings list) can carry serious news. Before determining or reporting any of them, ask whether the user wants to know, and say briefly what the results can mean:
+- "Some genetic results can carry serious news. APOE is linked to Alzheimer disease risk as well as to cholesterol, and genes such as BRCA1 and BRCA2 are linked to inherited cancer risk. Do you want me to look at these? You can choose each one separately, say no, or decide later, and a genetic counselor can help you think it through."
+- If they decline, record each in GENETICS.md as "not reviewed at the user's request", with no genotype or raw-file line, and leave it out of every report.
+- If they accept, present each result as a risk association, not a prediction, and add a question for a clinician or genetic counselor to DOCTOR_QS.md. A call in a high-penetrance gene from consumer data is still recorded as UNCONFIRMED (see below).
 
 **If raw genotype file available:**
 - Analyze the raw file directly using the methodology in MASTER_ANALYSIS Phase 2
 - Query all 12 categories in GENETICS.md
-- Determine APOE haplotype, pharmacogenomic star alleles, HFE status
+- Determine pharmacogenomic star alleles and HFE genotype, and the APOE haplotype only if the user chose to know it
+- Record pharmacogenomic calls as provisional. Arrays miss copy-number changes and hybrid alleles (for example CYP2D6 *5, duplications, and *13 or *68), so never assign a CYP2D6 diplotype or metabolizer status from array or VCF data (record the CYP2D6 variants detected and mark the status as needing a clinical test), and these results must not be used to start, stop, or change a medication without confirmation by clinical pharmacogenomic testing. Present drug-gene pairs as questions for the prescriber in DOCTOR_QS.md, citing the current CPIC guideline (clinpgx.org) or the FDA Table of Pharmacogenetic Associations.
+- Record any rare variant call, and any call in a gene on the current ACMG secondary findings list, as UNCONFIRMED. Do not interpret risk from it; add a question about confirmatory clinical-grade testing to DOCTOR_QS.md. Never tell the user they carry a rare pathogenic variant on array data alone. The common HFE variants (C282Y and H63D) are the exception: arrays genotype them reliably, so record them under the HFE rule in GENETICS.md.
 - Record the verbatim raw-file line for every rsID written to GENETICS.md, and state strand convention and reference-vs-alternate allele for each call (per the instructions in GENETICS.md) — mark anything unconfirmable as unverified rather than interpreting it
 - Write to GENETICS.md and create integration summary in `integrations/genetics/`
-- Recommend running FACT_AUDIT's foundation mode (ideally with a second model) before the first MASTER_ANALYSIS treats these calls as solid
+- Recommend running FACT_AUDIT's foundation mode, in a fresh session that has not seen this one, before the first MASTER_ANALYSIS relies on these calls. Verification comes from that blind re-derivation of every call from the raw file. A second model can add an independent reader, but agreement between models is not verification.
 
 **If only platform summary available:**
-- Extract key findings from the platform report
-- Note that raw file analysis would provide deeper insights
+- Extract key findings from the platform report, following the user's choice about serious results. A consumer report's call in a high-penetrance gene, or of a rare variant, is recorded as UNCONFIRMED; a clinical laboratory's result is recorded as reported, with the lab and date.
+- Note that a summary report cannot be checked against its source the way a raw data file can, so ask whether the service offers a raw data download
 - Write what's available to GENETICS.md
 
 **If no genetic data:**
 - Note in GENETICS.md that testing hasn't been performed
-- Recommend specific platforms based on the user's goals:
-  - General health optimization: 23andMe or AncestryDNA (affordable, broad coverage)
-  - Deep analysis: Nebula Genomics (whole genome)
-  - Pharmacogenomics specifically: clinical PGx panel via provider
+- If the user wants genetic data, describe the options by type rather than by company:
+  - Consumer genotyping arrays: low cost; they read a selection of mostly common variants, are not diagnostic, and are unreliable for rare variants
+  - Consumer whole-genome sequencing: reads far more of the genome than an array
+  - Clinical genetic or pharmacogenomic testing ordered by a clinician: the route for results meant to guide care
+- Suggest reading the service's current privacy and data-deletion terms before testing.
 - Note: consumer genetics platforms change ownership and access policies over time. Whatever platform you use, download your raw data file promptly and archive it in integrations/raw/genetics/ (see integrations/genetics/README.md).
 
 #### 3B: Wearable data
-- "Do you use a wearable? WHOOP, Oura Ring, Apple Watch, Garmin, Fitbit?"
+- "Do you use a wearable, such as a smart ring, a fitness band, or a smartwatch?"
 
 **If yes:**
 - Guide export (platform-specific instructions in `integrations/wearable_daily/README.md`)
@@ -223,10 +235,7 @@ Now that we have health data flowing, capture routines:
 
 **If no:**
 - Note in PROFILE.md under Connected Services
-- Suggest options if the user is interested, matched to their goals:
-  - Sleep optimization: Oura Ring
-  - Training load: WHOOP
-  - General health + ecosystem: Apple Watch
+- If the user is interested, describe device types by what they measure rather than recommending a brand: a ring or band worn overnight for sleep and resting heart rate, a chest strap for heart rate during exercise, and a smartwatch for daily activity. Suggest checking that a device can export its data before buying it, since data that cannot be exported cannot feed the graph.
 
 #### 3C: Imaging
 - "Do you have any imaging results? DEXA scans (body composition), coronary artery calcium (CAC) score, MRI, CT, ultrasound?"
@@ -236,7 +245,7 @@ Now that we have health data flowing, capture routines:
 - DEXA body composition is particularly valuable for BASELINE_REPORT
 
 #### 3D: Microbiome
-- "Have you done any gut microbiome testing? Viome, Biomesight, Thorne, or clinical stool analysis?"
+- "Have you done any gut microbiome testing? A consumer kit, or a clinical stool test ordered by a clinician?"
 
 **If yes:**
 - Import into `integrations/microbiome/` following the README template
@@ -247,14 +256,18 @@ Now that we have health data flowing, capture routines:
 
 **If yes:**
 - Update PROFILE.md Mental Health History section
-- If assessment scores are available, create entries in `integrations/assessments/`
+- If assessment scores are available, create entries in `integrations/assessments/`. For a PHQ-9, record the total and item 9 separately: item 9 is a safety flag (positive or negative, date, and whether a clinician followed up), never a trend. If item 9 is positive on a recent assessment, or on any assessment with no record that a clinician followed up, follow `skills/SAFETY.md` before continuing, whatever the total score. If you cannot tell whether the assessment is recent, treat it as recent.
 - Note current treatment (therapy type, frequency, medications)
 
 **If no or prefer not to share:**
 - That's completely fine. Note in PROFILE.md that the section was offered. The user can return to it anytime.
 
+Either way, offer to fill in the Crisis plan in PROFILE.md (under Mental Health History): who they would contact, their local emergency number, a crisis line, and the nearest emergency department. It is useful whatever their history, and they can skip it.
+
+Whatever they share, if anything suggests they are struggling right now, stop onboarding and follow `skills/SAFETY.md`.
+
 #### 3F: Menstrual and fertility tracking
-- "Do you track your menstrual cycle? This could be through an app like Clue or Flo, wearable-detected (Oura has cycle tracking), or just mental notes on timing. Cycle data is one of the most information-rich health signals when cross-referenced with labs and wearable data."
+- "Do you track your menstrual cycle? This could be through a cycle-tracking app, a wearable that estimates cycle phase, or just mental notes on timing. Cycle data is one of the most information-rich health signals when cross-referenced with labs and wearable data."
 
 **If yes:**
 - Guide export from their tracking app (platform-specific instructions in `integrations/cycle/README.md`)
@@ -291,7 +304,7 @@ Now that we have health data flowing, capture routines:
 **Write to:** DOCTOR_QS.md
 
 #### 3L: Home vitals, CGM, and nutrition
-- "Do you measure anything at home? Blood pressure cuff, smart scale, ECG device like Apple Watch or Kardia? Have you ever worn a continuous glucose monitor? Do you track your food with an app like Cronometer or MyFitnessPal?"
+- "Do you measure anything at home? Blood pressure cuff, smart scale, a smartwatch or handheld ECG device? Have you ever worn a continuous glucose monitor? Do you track your food with an app?"
 
 **If yes to any:**
 - Guide export (platform-specific instructions in the `integrations/vitals/`, `integrations/cgm/`, and `integrations/nutrition/` READMEs)
@@ -300,7 +313,9 @@ Now that we have health data flowing, capture routines:
 - For CGM: note wear periods explicitly
 
 **If no:**
-- If the user has cardiovascular risk factors or family history, note that a home BP cuff is the single highest-value measurement device they can add, and RISK_ASSESSMENT will use the trend
+- If the user has cardiovascular risk factors or a family history of cardiovascular disease, mention that guidelines in many countries support home blood pressure monitoring, and that RISK_ASSESSMENT will use the trend. It needs a validated upper-arm device with the right cuff size: check a validated-device list for the user's country, and see `integrations/vitals/README.md` for how to measure.
+
+A very high blood pressure reading, especially with symptoms such as chest pain, shortness of breath, weakness, or vision change, follows `skills/SAFETY.md`.
 
 #### Tier 3 checkpoint
 
@@ -323,14 +338,14 @@ Now that we have health data flowing, capture routines:
 
 If the user returns after completing only Tier 1 or Tier 2:
 
-1. Read all existing files to determine what's already populated
+1. Read all existing files to determine what's already populated. If PROFILE.md does not record the user's country, ask for it before anything else, because the analysis skills depend on it.
 2. Identify the next incomplete tier
 3. Say: "Welcome back. Last time we completed [Tier X]. You have [summary of what's populated]. Ready to continue with [next tier]?"
 4. Pick up where they left off — don't re-ask questions already answered
 
 ## Important notes
 - **Don't overwhelm.** If the user seems fatigued or uncertain, suggest stopping at the current tier checkpoint and returning later. "You've got a solid foundation. Come back when you're ready for the next level."
-- **Validate as you go.** After writing each file, confirm key details: "I've recorded you're taking 5,000 IU Vitamin D3 daily, brand Thorne. That right?"
+- **Validate as you go.** After writing each file, confirm key details: "I've recorded magnesium glycinate, 200 mg of elemental magnesium, taken each evening. Is that right?"
 - **Be honest about data quality.** If the user gives vague answers ("I take some fish oil"), note the vagueness in the file and flag it for follow-up: "I've noted fish oil but without a specific EPA/DHA dose or brand. When you have a chance, check the bottle and we'll update it."
 - **Celebrate progress.** After each tier, tell the user what they've unlocked. The transition from "blank files" to "I can run a risk assessment" should feel like a meaningful step.
 - **Time estimates are real.** Don't let the conversation balloon. If Tier 1 is taking 30+ minutes, the questions are too granular. Keep it conversational.

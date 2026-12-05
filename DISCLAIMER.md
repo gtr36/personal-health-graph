@@ -24,13 +24,13 @@ By using PHG, you acknowledge and agree that:
 
 2. **AI-generated analysis is not clinical-grade.** Outputs produced by AI models reading PHG files — including risk assessments, supplement recommendations, genetic interpretations, pattern analyses, and clinical correlations — are informational only. They have not been validated through clinical trials, peer review, or regulatory approval. They may contain errors, omissions, or inaccuracies.
 
-3. **Genetic information has inherent limitations.** Consumer genotyping arrays test a limited subset of known variants. The absence of a variant in a raw genotype file means it was not tested, not that you do not carry it. Genetic interpretations based on consumer data should be confirmed by clinical-grade testing before informing medical decisions. Polygenic risk scores from consumer platforms are not validated for clinical decision-making.
+3. **Genetic information has inherent limitations.** Consumer genotyping arrays test a limited subset of known variants. The absence of a variant in a raw genotype file means it was not tested, not that you do not carry it. Genetic interpretations based on consumer data should be confirmed by clinical-grade testing before informing medical decisions. Rare "pathogenic" calls in consumer raw data are frequently false positives, and consumer pharmacogenetic results are preliminary: they should never be used to start, stop, or change a medication. Polygenic risk scores from consumer platforms are not validated for clinical decision-making.
 
 4. **Lab result interpretation requires clinical context.** Biomarker values organized in PHG are presented without the full clinical context that a treating physician would consider. Reference ranges vary by laboratory, methodology, patient demographics, and clinical circumstances. An out-of-range value does not necessarily indicate disease, and a within-range value does not guarantee health.
 
 5. **Supplement and medication decisions require professional guidance.** PHG skills may generate analyses that evaluate supplements or flag potential drug-gene interactions. These analyses are informational and must not be used as the sole basis for starting, stopping, adjusting, or substituting any supplement, medication, or treatment. Pharmacogenomic information is complex and should be interpreted by a qualified pharmacist, genetic counselor, or physician.
 
-6. **Risk scores are estimates, not predictions.** Clinical risk calculators referenced in PHG skills (ASCVD Pooled Cohort Equations, Framingham Risk Score, Reynolds Risk Score, etc.) produce population-level probability estimates. They do not predict individual outcomes. Their accuracy varies by demographic group, and they may over- or under-estimate risk for specific populations.
+6. **Risk scores are estimates, not predictions.** Clinical risk calculators referenced in PHG skills (such as the AHA PREVENT equations, SCORE2, and QRISK) produce population-level probability estimates. They do not predict individual outcomes. Their accuracy varies by demographic group, and they may over- or under-estimate risk for specific populations.
 
 ## No Warranty
 
@@ -60,7 +60,9 @@ PHG has not been evaluated, cleared, or approved by the U.S. Food and Drug Admin
 
 ## Emergency Situations
 
-PHG is not designed for use in medical emergencies. If you are experiencing a medical emergency, call your local emergency number (911 in the United States) or go to the nearest emergency room immediately.
+PHG is not designed for use in medical emergencies. If you are experiencing a medical emergency, call your local emergency number (911 in the United States and Canada, 112 in the European Union, 999 in the United Kingdom, 000 in Australia) or go to the nearest emergency room immediately.
+
+If you are having thoughts of suicide or self-harm, or are worried about someone else, contact a crisis line now: in the United States and Canada, call or text 988; in the United Kingdom, call Samaritans on 116 123; elsewhere, find a free, confidential helpline at findahelpline.com. Every PHG skill is written to stop and point you to help when something suggests you may be in danger (see `skills/SAFETY.md`), but PHG is not a crisis service and cannot judge how safe you are.
 
 ## Changes to This Disclaimer
 

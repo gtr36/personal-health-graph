@@ -9,7 +9,7 @@ Name files by month: `2026-01.md`, `2026-02.md`, etc.
 
 ```markdown
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: integration
 tier: summary
 source: "Apple HealthKit"

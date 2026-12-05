@@ -63,6 +63,8 @@ reports/*
 
 # NOTE: sample/ is fictional demo data and is intentionally tracked.
 # The ignore patterns above are rooted paths and do not apply inside sample/.
+# A demo run should write nothing inside sample/; this catches reports saved there anyway.
+sample/reports/
 
 # ----- OS and editor files -----
 .DS_Store
@@ -72,6 +74,12 @@ Thumbs.db
 *~
 .vscode/
 .idea/
+
+# ----- Local AI tool settings -----
+# Personal overrides (for example re-enabling an AI tool's memory) and personal
+# instructions stay on your machine.
+.claude/settings.local.json
+CLAUDE.local.md
 
 # ----- Environment and secrets -----
 .env

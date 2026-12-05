@@ -121,7 +121,7 @@
   <section id="secLabs"><h2>Lab trends</h2><div class="grid labs-grid" id="labsGrid"></div></section>
   <section id="secRegimen"><h2>Regimen</h2><div class="grid two-col" id="regimenGrid"></div></section>
   <section id="secExperiments"><h2>Experiments</h2><div id="expList"></div></section>
-  <section id="secSymptoms"><h2>Symptom frequency</h2><div class="card scroll-x"><table class="heat-table" id="heatTable"></table></div></section>
+  <section id="secSymptoms"><h2>Logged symptom entries</h2><div class="card scroll-x"><table class="heat-table" id="heatTable"></table></div></section>
   <section id="secExtras"><div class="grid two-col" id="extrasGrid"></div></section>
 
   <footer>
@@ -211,7 +211,7 @@ if (D.labs && D.labs.length) {
   const g = document.getElementById("labsGrid");
   D.labs.forEach(l => {
     const c = el("div","card lab-card"), last = l.points[l.points.length-1];
-    const flagCls = l.flag==="watch"?"watch":(l.flag==="low"?"low":"ok");
+    const flagCls = l.flag==="ok"?"ok":(l.flag==="low"?"low":"watch");  // anything unrecognized renders as watch, never as ok
     c.appendChild(el("div","head",`<span class="label"><span class="dot" style="background:var(${domColor(l.domain)})"></span> ${esc(l.name)}</span>`+(l.flag?`<span class="flag ${flagCls}">${esc(l.flagLabel||l.flag)}</span>`:"")));
     c.appendChild(el("div","latest",`${esc(last.value)} <small style="color:var(--fg-tertiary);font-size:11px;">${esc(l.unit||"")} · ${esc(last.date)}</small>`));
     c.appendChild(el("div","",sparkline(l.points,l.range,cssVar(domColor(l.domain)+"-mid"))));

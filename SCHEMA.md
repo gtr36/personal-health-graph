@@ -1,7 +1,8 @@
 ---
-schema_version: "0.3.0"
+schema_version: "0.4.0"
+type: meta
 created: 2026-04-08
-updated: 2026-08-14
+updated: 2026-12-04
 author: Garrett Ruhland
 ---
 
@@ -39,7 +40,7 @@ Represent current truth. Modified in place when state changes.
 ### Log Files
 Append-only. One file per month. New entries added chronologically. Existing entries are never modified except to append resolution notes.
 - `symptoms/YYYY-MM.md` — timestamped symptom entries with severity, context, and cross-references. Use for discrete health events you'd tell a doctor about.
-- `journal/YYYY-MM.md` — everything else: observations, patterns noticed, dietary notes, hypotheses, dreams, mood, voice-captured notes, life events. Each entry includes a `source` field (text, voice, image, integration) to preserve capture provenance. Voice entries can optionally include acoustic biomarker data.
+- `journal/YYYY-MM.md` — everything else: observations, patterns noticed, dietary notes, hypotheses, dreams, mood, voice-captured notes, life events. Each entry includes a `source` field (text, voice, image, integration) to preserve capture provenance. Voice entries can optionally include acoustic measures, which are experimental and not validated for diagnosis.
 
 ### Integration Files
 Data from connected services. Two tiers:
@@ -64,27 +65,31 @@ Each integration subdirectory contains a README with import instructions for com
 
 ### Reports
 Generated analysis output. Every skill and workflow run produces a report stored in `reports/`.
-- `reports/` — dated output files (.md, .html, .docx, .pdf, .pptx) from skill and workflow runs. The accumulating record of AI-generated analysis, recommendations, and risk assessments. Reports compound over time — quarterly supplement reviews show stack evolution, annual risk assessments track trajectory, before/after memos bracket protocol changes. Interactive HTML reports provide visual dashboards. Formal .docx/.pdf reports are physician-ready. See `reports/README.md` for naming conventions and format guidance.
+- `reports/` — dated output files (.md, .html, .docx, .pdf, .pptx) from skill and workflow runs. The accumulating record of AI-generated analysis, recommendations, and risk assessments. Reports compound over time: quarterly supplement reviews show stack evolution, and before/after memos bracket protocol changes. Risk assessments from different years are comparable only when they use the same calculator and version, and estimated risk rises with age, so a higher estimate is not by itself a worsening. Interactive HTML reports provide visual dashboards. Formal .docx/.pdf reports are physician-ready. See `reports/README.md` for naming conventions and format guidance.
 
 ### Meta Files
-- `README.md` — project overview, quickstart guide, usage instructions
-- `MANIFEST.md` — schema version, file index, file counts
-- `SCHEMA.md` — this file. Full schema documentation for humans and LLMs.
-- `CONNECTORS.md` — catalog of external MCP connectors and APIs, grouped by function (input sources, research APIs, output destinations)
+- `README.md`: project overview, quickstart guide, usage instructions
+- `MANIFEST.md`: schema version, file index, file counts
+- `SCHEMA.md`: this file. Full schema documentation for humans and LLMs.
+- `CONNECTORS.md`: catalog of external MCP connectors and APIs, grouped by function (input sources, research APIs, output destinations)
+- `AGENTS.md`: instructions for any AI agent working in the folder, read automatically by tools that support the AGENTS.md convention
+- `CLAUDE.md`: Claude Code specifics; imports AGENTS.md so every tool follows the same rules
 
 ### Skills
-- `skills/*.md` — analysis methodology files. Each skill specifies which files it reads, what analysis it performs, and what output format it produces. Skills are the analytical engine — they turn structured data into actionable insight.
+- `skills/*.md`: analysis methodology files. Each skill specifies which files it reads, what analysis it performs, and what output format it produces. Skills are the analytical engine: they turn structured data into actionable insight.
+- `skills/SAFETY.md`: the safety protocol. Every skill carries the same short safety stop block at the top of its body, which hands off to this file when anything suggests thoughts of suicide, self-harm, or harming someone else, a medical emergency happening now, or a dangerous reading or critical result.
+- Skill wrappers: `.agents/skills/<name>/SKILL.md` and `.claude/skills/<name>/SKILL.md` are thin pointers that register each skill natively in AI tools. Names are lowercase with hyphens and match their folder. Wrappers never copy skill content.
 
 ### Workflow Skills
 - `skills/workflows/*.md` — multi-step automation skills that chain external connectors with PHG analysis. Unlike analysis skills (which read local files and produce reports), workflow skills orchestrate data flow across external tools — pulling from meeting transcripts, validating against research databases, and pushing outputs to calendars, project trackers, and formatted reports.
 
 ## YAML Frontmatter
 
-Data files (state, log, and integration files) include YAML frontmatter with consistent metadata. Meta files (README, documentation) and skill files require only `schema_version` and `type`; the full field set below applies to data files.
+Data files (state, log, and integration files) include YAML frontmatter with consistent metadata; the full field set below applies to them. Skill files, and meta files that carry frontmatter (such as CONNECTORS.md and PHILOSOPHY.md), require only `schema_version` and `type`. Documentation files may omit frontmatter, and most do, including README.md, AGENTS.md, and the integration guides.
 
 ### Required fields (data files)
 ```yaml
-schema_version: "0.3.0"    # Schema version for forward compatibility
+schema_version: "0.4.0"    # Schema version for forward compatibility
 type: state | log | integration | skill | meta
 created: ISO 8601 datetime  # When the file was created
 updated: ISO 8601 datetime  # When the file was last modified
@@ -177,11 +182,17 @@ Each entry in a log file follows this structure:
 
 ## Methodological Note
 
-PHG adapts established epidemiological and evidence-grading frameworks — Bradford Hill criteria, GRADE, ASCVD Pooled Cohort Equations, Framingham Risk Score — as structured reasoning tools for individual health data. These frameworks were originally designed for population-level inference and bodies of evidence. When applied to N=1 data, they serve as analytical scaffolding: they organize thinking, surface relevant considerations, and generate hypotheses worth discussing with a clinician. They do not produce population-level statistical conclusions.
+PHG borrows from established epidemiological and evidence frameworks (Bradford Hill criteria, the GRADE approach to rating certainty of evidence, and the cardiovascular risk calculators named by current guidelines) as structured reasoning tools for individual health data. The letter-graded evidence scales in the skills are the project's own, simpler than GRADE, and are not GRADE ratings. These frameworks were originally designed for population-level inference and bodies of evidence. When applied to N=1 data, they serve as analytical scaffolding: they organize thinking, surface relevant considerations, and generate hypotheses worth discussing with a clinician. They do not produce population-level statistical conclusions.
 
 Pattern detection on one person's data identifies *candidates for clinical conversation*, not confirmed causal relationships. Confidence ratings in skills like PATTERN_DETECTION reflect data consistency and temporal coherence, not statistical significance in the epidemiological sense. The system includes multiple comparison awareness and minimum data thresholds specifically to reduce false pattern identification, but no N=1 analysis can fully eliminate it.
 
 One further limitation deserves explicit attention: **logged data reflects attention, not incidence.** Users log most heavily where they are most worried. An anxiety-dense period over-generates symptom and journal entries; a calm period under-generates them, independent of what was actually happening physiologically. Data density is therefore itself biased toward areas of concern, and that bias propagates into every downstream correlation. Analysis skills are instructed to compare findings against logging-density baselines, to prefer passively captured sources (wearables, scheduled labs) as denominators, and to flag conclusions that may be artifacts of differential logging rather than differential health.
+
+Three working rules follow from how language models fail, and every analysis skill applies them:
+
+- **Numbers are computed, not estimated.** Language models are unreliable at mental arithmetic, counting, and unit conversion, and an arithmetic slip reads exactly like a finding. Any number that takes more than reading a single value (averages, rates, correlations, day counts, risk scores, conversions) is computed with code whenever the AI can run code, and the report says which numbers were computed. Without code execution, the AI says so and shows its arithmetic.
+- **Data first, theories second.** A model told what the user suspects tends to find it. Skills that look for patterns describe what the data supports before weighing the user's theory, and report both.
+- **Clinical knowledge names its source.** Skills name the guideline or issuing body and tell the AI to apply its current version, rather than freezing thresholds that go stale. Targets are labeled as targets, with their source, and kept apart from a lab's reference range.
 
 This is a feature of the design, not a limitation to be solved: the goal is structured reasoning that makes health conversations more productive, not autonomous clinical decision-making.
 
@@ -197,6 +208,28 @@ Skills are designed to work within practical context window limits. The architec
 
 For heavily populated graphs (12+ months of daily data across all categories), users may need to specify a narrower time window or run skills on subsets of their data. Model capability matters — larger context windows produce richer cross-referencing.
 
+## File Ownership
+
+Every file in a graph belongs to one of three groups. The UPGRADE skill relies on this list to move a filled-in graph to a new release without touching the user's data.
+
+**Template-owned** (the files a release ships in these places; a new release replaces them wholesale):
+- `skills/`, including `skills/workflows/`
+- `.agents/skills/`, `.claude/skills/`, `.claude/commands/`
+- `templates/` and `sample/`
+- `README.md`, `SCHEMA.md`, `MANIFEST.md`, `CHANGELOG.md`, `CONNECTORS.md`, `CONTRIBUTING.md`, `DISCLAIMER.md`, `PHILOSOPHY.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`
+- Guides and templates inside data folders: `integrations/*/README.md`, `integrations/*/_TEMPLATE.md`, `integrations/raw/README.md`, `symptoms/_TEMPLATE.md`, `journal/_TEMPLATE.md`, `inbox/README.md`, `reports/README.md`
+
+A file the user adds inside one of these folders, such as a custom skill or its wrappers, is user-owned. An upgrade removes a template file only when the Version history below or the CHANGELOG lists it as renamed or retired.
+
+**Merged** (template structure plus user content; a release adds to them and never resets them):
+- The ten state files: `PROFILE.md`, `MEDICATIONS.md`, `SUPPLEMENTS.md`, `PROTOCOLS.md`, `DOCTOR_QS.md`, `EXPENSES.md`, `LABS_HISTORY.md`, `GENETICS.md`, `EXPERIMENTS.md`, `TIMELINE.md`
+- `.gitignore` and `.claude/settings.json`
+
+**User-owned** (never overwritten, moved, or deleted by an upgrade):
+- Everything else: `symptoms/YYYY-MM.md`, `journal/YYYY-MM.md`, integration data files, everything in `integrations/raw/`, `reports/`, and `inbox/` other than their READMEs, `.claude/settings.local.json`, and any file the user created. When in doubt, a file is user-owned.
+
+Personal instructions for an AI tool belong in a user-owned file (for example `CLAUDE.local.md`, or your tool's own settings), not in `AGENTS.md` or `CLAUDE.md`, which an upgrade replaces.
+
 ## Versioning
 
 The `schema_version` field enables forward compatibility:
@@ -208,6 +241,7 @@ The `schema_version` field enables forward compatibility:
 - **0.1.0 (April 2026):** initial schema.
 - **0.2.0 (August 2026):** added the MEDICATIONS.md state file and three integration types (vitals, cgm, nutrition); added Hearing Health to PROFILE.md. Fully additive — files created under 0.1.0 remain valid. Migration: move the Active Medications list from PROFILE.md into MEDICATIONS.md; PROFILE.md keeps a one-line pointer. INTAKE and QUICKSTART handle this automatically for new imports.
 - **0.3.0 (August 2026):** added EXPERIMENTS.md (pre-registered N-of-1 experiments) and TIMELINE.md (derived chronological spine), four skills (EXPERIMENT, FACT_AUDIT, SPECIALIST_TRANSLATOR, TIMELINE), and the sample/ demo patient. Fully additive — no migration required.
+- **0.4.0 (December 2026):** added `skills/SAFETY.md` (referenced by a safety stop in every skill), `skills/UPGRADE.md`, `AGENTS.md`, the `.agents/skills/` wrappers, and the File Ownership section above. MEDICATIONS.md gains Source, Monitoring, and Titration log fields and a Taken Without a Prescription section; EXPERIMENTS.md gains Blocks and order and Blinding fields. PROFILE.md gains Country, Height, and Current hormone therapy fields, a pregnant, trying to conceive, or breastfeeding field, a Crisis plan subsection, PHQ-9 item 9 guidance, and a vaccination table without embedded ages or intervals (with an RSV row); the assessments template gains a Safety item field. GENETICS.md gains a Downloaded field, a consent record ("not reviewed at the user's request"), and a Verification Log whose entries record whether the audit was blind; the Verification Log takes the place of the Verification Notes section, which an upgraded graph keeps as it is. LABS_HISTORY.md ships with a blank Reference Range column, adds the C (critical) flag, records eGFR in mL/min/1.73 m², and gains a Verification Log. Verification Log headings in both files follow `### YYYY-MM-DD | [full | flagged rows + sample] | [method and model]`. SUPPLEMENTS.md gains a Nutrient Totals table; TIMELINE.md adds the `assessment` and `genetic_result` event types; EXPERIMENTS.md gains a safety rule; the DOCTOR_QS.md visit log gains an Under evaluation line; and SUPPLEMENT_REVIEW adds the KEEP PENDING CLINICIAN verdict. INTAKE adds two categories, `health_record_export` and `capture_note`, archived to `integrations/raw/records/` and `integrations/raw/captures/`. Skill wrapper names now use hyphens. Renamed: the 13 wrapper folders in `.claude/skills/` whose names used underscores (`baseline_report`, `doctor_prep`, `fact_audit`, `health_memo`, `master_analysis`, `meeting_to_protocol`, `pattern_detection`, `physician_report`, `research_enrichment`, `risk_assessment`, `specialist_translator`, `supplement_review`, `symptom_analysis`); UPGRADE removes the old folders. Fully additive: no data migration required. Run `skills/UPGRADE.md` from the new release to bring an existing graph forward. Check after upgrading (UPGRADE lists these and changes none of them): LABS_HISTORY.md rows that have a Reference Range but no ✓, because templates through release 0.4.0 shipped pre-filled ranges and targets in that column (check them against your own lab reports, for example with FACT_AUDIT foundation mode); eGFR rows whose unit is not mL/min/1.73 m²; an APOE result in GENETICS.md with no recorded choice about receiving it, since skills now ask first; an empty Country in PROFILE.md; and vaccine due dates, which should follow the current national schedule rather than the intervals older templates listed.
 
 ## Directory Structure
 
@@ -217,8 +251,11 @@ personal_health_graph/
 ├── SCHEMA.md
 ├── MANIFEST.md
 ├── CHANGELOG.md
-├── CLAUDE.md             (guidance for Claude Code sessions)
+├── AGENTS.md             (instructions for any AI agent working in the folder)
+├── CLAUDE.md             (Claude Code specifics; imports AGENTS.md)
+├── .agents/skills/       (thin wrappers: native skills in tools that read the Agent Skills folder)
 ├── .claude/skills/       (thin wrappers: native Claude Code slash commands)
+├── .claude/settings.json (project settings: Claude Code auto memory off)
 │
 ├── PROFILE.md
 ├── MEDICATIONS.md
@@ -298,6 +335,8 @@ personal_health_graph/
     ├── SPECIALIST_TRANSLATOR.md
     ├── TIMELINE.md
     ├── DASHBOARD.md
+    ├── UPGRADE.md
+    ├── SAFETY.md         (safety protocol every skill hands off to)
     └── workflows/
         ├── MEETING_TO_PROTOCOL.md
         ├── PHYSICIAN_REPORT.md

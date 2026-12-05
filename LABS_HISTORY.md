@@ -1,5 +1,5 @@
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: state
 created:    # YYYY-MM-DDTHH:MM:SS±HH:MM
 updated:    # YYYY-MM-DDTHH:MM:SS±HH:MM
@@ -25,10 +25,30 @@ When new lab results come in, add new rows to the appropriate biomarker sections
 Never delete old values — the longitudinal history is the whole point.
 
 TIPS:
-- Keep units consistent within each biomarker (convert if needed)
-- Flag column: H = high, L = low, blank = within range
-- Always record the reference range — it varies between labs
-- Note the source (provider/lab) since ranges differ between Quest, LabCorp, Function Health, etc.
+- Record each value in the units on the report. Convert only when a fixed, analyte-specific
+  factor exists, do it with code, and keep the original value and unit beside it. Never
+  convert Lp(a) between mg/dL and nmol/L; track it in the unit the lab reports and note the
+  assay.
+- The Reference Range column ships blank on purpose. Fill it only from your own report for
+  that draw, including any sex-, age-, cycle-phase-, or pregnancy-specific range the report
+  gives. Ranges differ between labs and populations, so never flag a value against a range
+  from another lab or population. When draws come from different labs, record each draw's
+  range in Notes. If a report gives no range, write "not stated."
+- Targets are not reference ranges. Any optimal or target value goes in Notes with its
+  source, labeled guideline or non-guideline. For example: an Omega-3 Index above 8% is a
+  research-proposed target, not a guideline threshold; HOMA-IR has no guideline cutoff, and
+  insulin assays differ between labs; hs-CRP risk categories are cardiovascular risk
+  categories, not a reference range; and the current Endocrine Society vitamin D guideline
+  endorses no specific 25(OH)D target for generally healthy adults. Risk-based goals for
+  LDL-C, non-HDL-C, and ApoB come from RISK_ASSESSMENT and the current guideline for your
+  region.
+- Flag column: H = high, L = low, C = critical as marked by the lab (make sure the ordering
+  clinician knows; see skills/SAFETY.md), blank = within the lab's stated range. A value
+  with no stated range gets no flag and "not stated" in Notes.
+- eGFR is reported in mL/min/1.73 m². Note the equation the lab used (creatinine only, or
+  creatinine plus cystatin C). Creatinine-based eGFR can read low with high muscle mass, a
+  high-protein diet, or creatine supplements.
+- Note the source (provider/lab) for every draw.
 
 VERIFICATION:
 Values written by an AI from PDFs, CSVs, or portal exports are UNVERIFIED until checked
@@ -54,114 +74,117 @@ downstream analysis while looking coherent.
 
 | Biomarker | [Date 1] | [Date 2] | [Date 3] | Unit | Reference Range | Flag | Notes |
 |-----------|----------|----------|----------|------|-----------------|------|-------|
-| Glucose | | | | mg/dL | 65-99 | | |
-| HbA1c | | | | % | <5.7 | | |
-| Insulin, fasting | | | | µIU/mL | 2.6-24.9 | | |
-| HOMA-IR | | | | | <2.0 | | |
-| BUN | | | | mg/dL | 6-20 | | |
-| Creatinine | | | | mg/dL | 0.76-1.27 | | |
-| eGFR | | | | mL/min | >60 | | |
-| Sodium | | | | mmol/L | 134-144 | | |
-| Potassium | | | | mmol/L | 3.5-5.2 | | |
-| Chloride | | | | mmol/L | 96-106 | | |
-| CO2 | | | | mmol/L | 18-29 | | |
-| Calcium | | | | mg/dL | 8.7-10.2 | | |
-| Uric acid | | | | mg/dL | 3.7-8.6 | | |
-| ALT | | | | U/L | 0-44 | | |
-| AST | | | | U/L | 0-40 | | |
-| ALP | | | | U/L | 44-121 | | |
-| Bilirubin, total | | | | mg/dL | 0.1-1.2 | | |
-| Albumin | | | | g/dL | 3.8-4.9 | | |
-| Total protein | | | | g/dL | 6.0-8.5 | | |
+| Glucose | | | | mg/dL | | | |
+| HbA1c | | | | % | | | |
+| Insulin, fasting | | | | µIU/mL | | | |
+| HOMA-IR | | | | | | | |
+| BUN | | | | mg/dL | | | |
+| Creatinine | | | | mg/dL | | | |
+| eGFR | | | | mL/min/1.73 m² | | | |
+| Sodium | | | | mmol/L | | | |
+| Potassium | | | | mmol/L | | | |
+| Chloride | | | | mmol/L | | | |
+| CO2 | | | | mmol/L | | | |
+| Calcium | | | | mg/dL | | | |
+| Uric acid | | | | mg/dL | | | |
+| ALT | | | | U/L | | | |
+| AST | | | | U/L | | | |
+| ALP | | | | U/L | | | |
+| Bilirubin, total | | | | mg/dL | | | |
+| Albumin | | | | g/dL | | | |
+| Total protein | | | | g/dL | | | |
 
 ## Lipid Panel
 
 | Biomarker | [Date 1] | [Date 2] | [Date 3] | Unit | Reference Range | Flag | Notes |
 |-----------|----------|----------|----------|------|-----------------|------|-------|
-| Total cholesterol | | | | mg/dL | 100-199 | | |
-| LDL-C | | | | mg/dL | 0-99 | | |
-| HDL-C | | | | mg/dL | >39 | | |
-| Triglycerides | | | | mg/dL | 0-149 | | |
-| ApoB | | | | mg/dL | <90 | | |
-| Lp(a) | | | | nmol/L | <75 | | |
-| LDL-P | | | | nmol/L | <1000 | | |
-| sdLDL-C | | | | mg/dL | <30 | | |
-| OxLDL | | | | U/L | <60 | | |
-| TC/HDL ratio | | | | | <5.0 | | |
+| Total cholesterol | | | | mg/dL | | | |
+| LDL-C | | | | mg/dL | | | |
+| HDL-C | | | | mg/dL | | | |
+| Triglycerides | | | | mg/dL | | | |
+| ApoB | | | | mg/dL | | | |
+| Lp(a) | | | | nmol/L or mg/dL | | | |
+| LDL-P | | | | nmol/L | | | |
+| sdLDL-C | | | | mg/dL | | | |
+| OxLDL | | | | U/L | | | |
+| TC/HDL ratio | | | | | | | |
 
 ## Complete Blood Count (CBC)
 
 | Biomarker | [Date 1] | [Date 2] | [Date 3] | Unit | Reference Range | Flag | Notes |
 |-----------|----------|----------|----------|------|-----------------|------|-------|
-| WBC | | | | x10³/µL | 3.4-10.8 | | |
-| RBC | | | | x10⁶/µL | 4.14-5.80 | | |
-| Hemoglobin | | | | g/dL | 12.6-17.7 | | |
-| Hematocrit | | | | % | 37.5-51.0 | | |
-| MCV | | | | fL | 79-97 | | |
-| MCH | | | | pg | 26.6-33.0 | | |
-| MCHC | | | | g/dL | 31.5-35.7 | | |
-| RDW | | | | % | 11.7-15.4 | | |
-| Platelets | | | | x10³/µL | 150-379 | | |
-| MPV | | | | fL | 7.4-10.4 | | |
+| WBC | | | | x10³/µL | | | |
+| RBC | | | | x10⁶/µL | | | |
+| Hemoglobin | | | | g/dL | | | |
+| Hematocrit | | | | % | | | |
+| MCV | | | | fL | | | |
+| MCH | | | | pg | | | |
+| MCHC | | | | g/dL | | | |
+| RDW | | | | % | | | |
+| Platelets | | | | x10³/µL | | | |
+| MPV | | | | fL | | | |
 
 ## Iron Panel
 
 | Biomarker | [Date 1] | [Date 2] | [Date 3] | Unit | Reference Range | Flag | Notes |
 |-----------|----------|----------|----------|------|-----------------|------|-------|
-| Iron, serum | | | | µg/dL | 38-169 | | |
-| Ferritin | | | | ng/mL | 30-400 | | |
-| TIBC | | | | µg/dL | 250-370 | | |
-| Transferrin sat | | | | % | 15-55 | | |
+| Iron, serum | | | | µg/dL | | | |
+| Ferritin | | | | ng/mL | | | |
+| TIBC | | | | µg/dL | | | |
+| Transferrin sat | | | | % | | | |
 
 ## Thyroid
 
 | Biomarker | [Date 1] | [Date 2] | [Date 3] | Unit | Reference Range | Flag | Notes |
 |-----------|----------|----------|----------|------|-----------------|------|-------|
-| TSH | | | | µIU/mL | 0.45-4.5 | | |
-| Free T4 | | | | ng/dL | 0.82-1.77 | | |
-| Free T3 | | | | pg/mL | 2.0-4.4 | | |
-| TPO antibodies | | | | IU/mL | 0-34 | | |
+| TSH | | | | µIU/mL | | | |
+| Free T4 | | | | ng/dL | | | |
+| Free T3 | | | | pg/mL | | | |
+| TPO antibodies | | | | IU/mL | | | |
 
 ## Inflammation
 
 | Biomarker | [Date 1] | [Date 2] | [Date 3] | Unit | Reference Range | Flag | Notes |
 |-----------|----------|----------|----------|------|-----------------|------|-------|
-| hs-CRP | | | | mg/L | <1.0 | | |
-| ESR | | | | mm/hr | 0-15 | | |
-| Homocysteine | | | | µmol/L | 0-14.5 | | |
-| Fibrinogen | | | | mg/dL | 193-507 | | |
+| hs-CRP | | | | mg/L | | | |
+| ESR | | | | mm/hr | | | |
+| Homocysteine | | | | µmol/L | | | |
+| Fibrinogen | | | | mg/dL | | | |
 
 ## Vitamins & Minerals
 
 | Biomarker | [Date 1] | [Date 2] | [Date 3] | Unit | Reference Range | Flag | Notes |
 |-----------|----------|----------|----------|------|-----------------|------|-------|
-| Vitamin D (25-OH) | | | | ng/mL | 30-100 | | |
-| Vitamin B12 | | | | pg/mL | 232-1245 | | |
-| Folate | | | | ng/mL | >3.0 | | |
-| Magnesium, RBC | | | | mg/dL | 4.2-6.8 | | |
-| Zinc | | | | µg/dL | 56-134 | | |
-| Selenium | | | | µg/L | 71-183 | | |
-| Copper | | | | µg/dL | 72-166 | | |
-| Omega-3 Index | | | | % | >8.0 | | |
-| EPA | | | | % | — | | |
-| DHA | | | | % | — | | |
+| Vitamin D (25-OH) | | | | ng/mL | | | |
+| Vitamin B12 | | | | pg/mL | | | |
+| Folate | | | | ng/mL | | | |
+| Magnesium, RBC | | | | mg/dL | | | |
+| Zinc | | | | µg/dL | | | |
+| Selenium | | | | µg/L | | | |
+| Copper | | | | µg/dL | | | |
+| Omega-3 Index | | | | % | | | |
+| EPA | | | | % | | | |
+| DHA | | | | % | | | |
 
 ## Hormones
 
 | Biomarker | [Date 1] | [Date 2] | [Date 3] | Unit | Reference Range | Flag | Notes |
 |-----------|----------|----------|----------|------|-----------------|------|-------|
-| Testosterone, total | | | | ng/dL | 264-916 | | |
-| Testosterone, free | | | | pg/mL | 6.8-21.5 | | |
-| SHBG | | | | nmol/L | 16.5-55.9 | | |
-| Estradiol | | | | pg/mL | 7.6-42.6 | | |
-| DHEA-S | | | | µg/dL | 138-475 | | |
-| Cortisol, AM | | | | µg/dL | 6.2-19.4 | | |
-| IGF-1 | | | | ng/mL | age-dependent | | |
+| Testosterone, total | | | | ng/dL | | | |
+| Testosterone, free | | | | pg/mL | | | |
+| SHBG | | | | nmol/L | | | |
+| Estradiol | | | | pg/mL | | | |
+| DHEA-S | | | | µg/dL | | | |
+| Cortisol, AM | | | | µg/dL | | | |
+| IGF-1 | | | | ng/mL | | | |
 
 ## Additional Markers
 <!-- Add sections for any biomarkers not covered above. -->
-<!-- Common additions: heavy metals, food sensitivity panels, allergy panels, -->
-<!-- tumor markers, autoimmune panels, coagulation studies, etc. -->
+<!-- Common additions: heavy metals, allergy panels, tumor markers, autoimmune panels, -->
+<!-- coagulation studies, etc. Some marketed panels have no validated clinical use, such as -->
+<!-- IgG food sensitivity panels and provoked (post-chelator) urine metal tests. If you -->
+<!-- record them, label them non-validated, and change no diet or treatment on them without -->
+<!-- a clinician. -->
 
 ---
 
@@ -169,18 +192,23 @@ downstream analysis while looking coherent.
 
 <!--
 Use this section to add clinical context to specific results. Link to GENETICS.md for
-gene-lab concordances, SUPPLEMENTS.md for intervention tracking, and symptoms/ for
-symptom correlations.
+gene-lab concordances, MEDICATIONS.md and SUPPLEMENTS.md for intervention tracking, and
+symptoms/ for symptom correlations. List possible contributors as questions to check, not
+as explanations.
 
-Example:
-- **ALT elevated (52 U/L, Feb 2026):** Likely attributable to daily cetirizine (Zyrtec).
-  ALT elevation is a known class effect of second-generation antihistamines in ~5% of users.
-  Not hepatocellular — no AST elevation, normal bilirubin, normal albumin.
-  Linked: SUPPLEMENTS.md (cetirizine entry), GENETICS.md (no hepatic risk variants).
+Examples (invented values):
+- **ALT elevated (58 U/L, Sep 2025):** Isolated; AST, bilirubin, and albumin normal.
+  Possible contributors to check: daily cetirizine (see what NIH LiverTox and the drug
+  label actually report) and heavy lifting two days before the draw, since strenuous
+  exercise raises ALT, AST, and CK for a week or longer.
+  Next step: repeat ALT, AST, and CK after at least a week without strenuous exercise, and
+  raise it with the clinician if it persists.
+  Linked: MEDICATIONS.md (cetirizine entry), journal/ (training log).
 
-- **Transferrin saturation 55% (Feb 2026):** Consistent with HFE H63D heterozygous status.
-  Not pathological at current ferritin level, but warrants monitoring.
-  Linked: GENETICS.md (HFE H63D), PROFILE.md (no hemochromatosis diagnosis).
+- **Transferrin saturation 51% (Sep 2025):** Above the level where current hemochromatosis
+  guidelines start evaluation. HFE H63D heterozygosity alone does not explain it.
+  Next step: repeat fasting iron studies with ferritin and discuss with the clinician.
+  Linked: GENETICS.md (HFE H63D heterozygous), PROFILE.md (no hemochromatosis diagnosis).
 -->
 
 ## Verification Log
@@ -188,7 +216,7 @@ Example:
 <!--
 One entry per verification pass (manual or FACT_AUDIT foundation mode):
 
-### YYYY-MM-DD — [full | flagged rows + sample] — [method and model]
+### YYYY-MM-DD | [full | flagged rows + sample] | [method and model]
 - **Rows verified:** N (✓ applied) against [panel files / raw PDFs]
 - **Discrepancies:** [none | per row: biomarker, date, recorded vs source value, resolution]
 - **Unverifiable:** [rows with no panel file or raw document behind them]

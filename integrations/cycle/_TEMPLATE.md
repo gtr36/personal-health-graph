@@ -1,5 +1,5 @@
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: integration
 tier: summary
 period: # YYYY-MM
@@ -42,7 +42,7 @@ Symptoms: cramps, bloating, breast tenderness, headache, mood changes, fatigue, 
 <!-- Oura temperature deviation, HRV phase patterns, resting HR trends -->
 
 ## Linked Files
-<!-- - LABS_HISTORY.md → hormonal labs drawn this month (note cycle day at draw) -->
+<!-- - LABS_HISTORY.md → hormonal labs drawn this month (note cycle day at draw and, if known, days since ovulation) -->
 <!-- - symptoms/YYYY-MM.md → cycle-related symptom entries -->
 <!-- - integrations/wearable_daily/YYYY-MM.md → HRV and temperature trends -->
 <!-- - SUPPLEMENTS.md → cycle-support supplements (magnesium, B6, vitex, etc.) -->

@@ -4,7 +4,7 @@ Scored results from validated clinical instruments: mental health screens (PHQ-9
 
 ## Why this matters
 
-Standardized assessments produce comparable scores over time. A PHQ-9 score of 12 in January and 6 in June tells a clear story. These scores cross-reference powerfully with lab trends (cortisol, inflammatory markers), sleep data (wearable HRV, sleep efficiency), supplement changes, and protocol adjustments. Skills like PATTERN_DETECTION and HEALTH_MEMO use assessment trajectories to evaluate whether interventions are working.
+Standardized assessments produce comparable scores over time. A PHQ-9 score of 12 in January and 6 in June tells a clear story. These scores cross-reference powerfully with lab trends (such as inflammatory markers), sleep data (wearable HRV, sleep efficiency), supplement changes, and protocol adjustments. Skills like PATTERN_DETECTION and HEALTH_MEMO use assessment trajectories to evaluate whether interventions are working.
 
 ## File naming
 
@@ -21,9 +21,9 @@ For assessments administered at a clinical visit, include the provider: `phq9_dr
 | **PHQ-9** | Patient Health Questionnaire-9 | Depression severity | 0-27 (0-4 minimal, 5-9 mild, 10-14 moderate, 15-19 moderately severe, 20-27 severe) | Quarterly or at visits |
 | **GAD-7** | Generalized Anxiety Disorder-7 | Anxiety severity | 0-21 (0-4 minimal, 5-9 mild, 10-14 moderate, 15-21 severe) | Quarterly or at visits |
 | **PHQ-15** | Patient Health Questionnaire-15 | Somatic symptom severity | 0-30 (0-4 minimal, 5-9 low, 10-14 medium, 15-30 high) | As needed |
-| **PCL-5** | PTSD Checklist for DSM-5 | PTSD symptom severity | 0-80 (33+ provisional PTSD diagnosis) | As clinically indicated |
+| **PCL-5** | PTSD Checklist for DSM-5 | PTSD symptom severity | 0-80 (a score at or above a cutoff between 31 and 33 suggests probable PTSD, per the National Center for PTSD; a screen, not a diagnosis) | As clinically indicated |
 | **MDQ** | Mood Disorder Questionnaire | Bipolar screening | Positive/Negative screen | Once, or as clinically indicated |
-| **AUDIT** | Alcohol Use Disorders Identification Test | Alcohol use risk | 0-40 (8+ hazardous use) | Annually |
+| **AUDIT** | Alcohol Use Disorders Identification Test | Alcohol use risk | 0-40 (the cutoff depends on the version, sex, and age: 8 in the WHO manual, lower for women and older adults in some national versions) | Annually |
 | **ASRS** | Adult ADHD Self-Report Scale | ADHD symptom screening | Part A (6 items) + Part B (12 items) | As clinically indicated |
 
 ### Sleep
@@ -55,21 +55,33 @@ For assessments administered at a clinical visit, include the provider: `phq9_dr
 
 | Instrument | Full Name | Measures | Score Range | Frequency |
 |-----------|-----------|----------|-------------|-----------|
-| **MoCA** | Montreal Cognitive Assessment | Cognitive function | 0-30 (26+ normal) | Annually (40+) or as indicated |
-| **MMSE** | Mini-Mental State Examination | Cognitive status | 0-30 (24+ normal) | As clinically indicated |
+| **MoCA** | Montreal Cognitive Assessment | Cognitive function | 0-30 (the cutoff varies with education, language, and population) | As advised by a clinician |
+| **MMSE** | Mini-Mental State Examination | Cognitive status | 0-30 (24 is a common cutoff; it varies with education) | As clinically indicated |
+
+Both are screening tests, not diagnoses. Record the score with the clinician's interpretation. For adults 65 and older, the USPSTF (2020) found the evidence insufficient to weigh the benefits and harms of routine screening for cognitive impairment (an I statement); check the current recommendation, or your national equivalent, before treating either test as routine.
+
+## PHQ-9 item 9 is a safety flag, not a score
+
+Item 9 asks about thoughts of being better off dead or of hurting yourself over the past two weeks. The severity bands in the table above describe depression symptoms, not suicide risk, so a low total can include a positive item 9. Every skill treats it differently from the rest of the questionnaire:
+
+- **Record it on its own,** as positive (any answer other than "not at all") or negative, with the date and whether a clinician followed up. INTAKE copies the answer exactly as given.
+- **Never trend it.** No skill averages, charts, correlates, or reports item 9 as improving. A lower answer later does not mean the risk has passed. Trend the PHQ-9 total instead.
+- **A positive answer means a prompt conversation with a qualified clinician, whatever the total score,** who may use a structured tool such as the C-SSRS or ASQ. If you took the questionnaire at home, that means contacting a clinician or a crisis line the same day (in the US and Canada, call or text 988; elsewhere, findahelpline.com lists local lines), and your local emergency number if you are in danger. A recent positive answer, or any positive answer with no record that a clinician followed up, makes every skill stop and follow `skills/SAFETY.md`, which lists crisis lines.
+
+A suicide or self-harm item on any other questionnaire is handled the same way.
 
 ## How to record
 
-Many of these assessments are administered during clinical visits — ask your provider for the scored result. Some (PHQ-9, GAD-7, PSQI, ESS, WHO-5) are freely available for self-administration, though clinical administration provides professional context.
+Many of these assessments are administered during clinical visits; ask your provider for the scored result. Some (PHQ-9, GAD-7, PSQI, ESS, WHO-5) are freely available for self-administration, though clinical administration provides professional context. Scores you take yourself are screening results, not diagnoses, so share them with a clinician. If you take the PHQ-9 at home, read the item 9 section above first.
 
-For each assessment, use the template in `_TEMPLATE.md`. Record the total score, individual item responses if available, the date, who administered it, and any clinical notes.
+For each assessment, use the template in `_TEMPLATE.md`. Record the total score, individual item responses if available, the date, who administered it, the version and cutoff used where they vary (AUDIT versions differ in cutoff and in the size of a standard drink, for example), and any clinical notes. A suicide or self-harm item also goes in the template's Safety item line, as described above.
 
 ## Cross-referencing with PHG
 
 Assessment scores become powerful when correlated with other data:
-- **PHQ-9 trend + cortisol trend + sleep HRV** — converging signals of stress response
-- **GAD-7 spike + calendar density + symptom log** — identifying anxiety triggers
-- **PSQI improvement + supplement change + wearable sleep data** — validating sleep interventions
-- **WHO-5 trajectory + protocol changes** — measuring overall well-being impact of lifestyle modifications
+- **PHQ-9 or GAD-7 total trend + sleep data + life events:** context for a conversation with a clinician. Do not read a cortisol result as a measure of mood or stress: cortisol varies through the day and rises with stress and exercise, and the test is used to look for conditions such as Cushing syndrome and adrenal insufficiency.
+- **GAD-7 spike + calendar density + symptom log:** identifying anxiety triggers
+- **PSQI improvement + supplement change + wearable sleep data:** validating sleep interventions
+- **WHO-5 trajectory + protocol changes:** measuring overall well-being impact of lifestyle modifications
 
 The PATTERN_DETECTION, SYMPTOM_ANALYSIS, and HEALTH_MEMO skills all read from this directory when available.

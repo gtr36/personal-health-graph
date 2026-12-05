@@ -9,7 +9,7 @@ Name the file by provider and date: `viome_2026-03-10.md`, `biomesight_2025-12-0
 
 ```markdown
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: integration
 tier: summary
 source: "[Provider]"
@@ -34,10 +34,10 @@ tags: [microbiome, provider-name, YYYY-MM]
 <!-- Notable results: low diversity, overgrowth, missing beneficial species, etc. -->
 
 ## Dietary Recommendations (from platform)
-<!-- What the platform recommended — capture this even if you don't follow it -->
+<!-- What the platform recommended, captured even if you don't follow it. Context only: not a basis for changing diet, supplements, or medications without a clinician. -->
 
 ## Supplement Recommendations (from platform)
-<!-- Cross-reference with SUPPLEMENTS.md -->
+<!-- Cross-reference with SUPPLEMENTS.md. Context only: not a basis for starting or changing a supplement without a clinician. -->
 
 ## Linked Files
 - SUPPLEMENTS.md → any probiotics or gut-targeted supplements
@@ -79,7 +79,7 @@ Understanding the method matters because it determines what your results can tel
 **Results from different sequencing methods are not interchangeable.** When tracking longitudinally, use the same provider and method each time.
 
 ## Notes
-- Microbiome composition varies significantly day-to-day and with diet. Single snapshots have limited clinical utility but are valuable for tracking trends over time.
+- Microbiome composition varies significantly day-to-day and with diet. An international expert consensus (Lancet Gastroenterology & Hepatology, 2025) found that direct-to-consumer microbiome tests are offered without proven value in clinical practice or agreed regulation. Record results for context only, compare across time only within the same provider and method, and do not change diet, supplements, or medications on a platform's recommendations without a clinician.
 - If you test multiple times, name files chronologically and note dietary context at time of each test.
 - Cross-reference findings with symptom logs (especially GI-related entries) for the best analysis.
 - uBiome (formerly a popular consumer service) shut down in 2019 and its CEO was indicted for fraud. If you have legacy uBiome data, it can still be stored in `raw/microbiome/` for historical reference, but the company no longer operates.

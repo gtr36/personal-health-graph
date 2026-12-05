@@ -1,14 +1,15 @@
 ---
-schema_version: "0.3.0"
+schema_version: "0.4.0"
+type: meta
 created: 2026-04-08
-updated: 2026-08-14
-file_count: 130
+updated: 2026-12-04
+file_count: 157
 ---
 
 # Personal Health Graph — Manifest
 
 ## Schema Version
-Schema 0.3.0 · Template release 0.4.0 (August 2026). See CHANGELOG.md for release history and SCHEMA.md for version history and migration notes.
+Schema 0.4.0 · Template release 0.5.0 (December 2026). See CHANGELOG.md for release history and SCHEMA.md for version history and migration notes.
 
 ## File Index
 
@@ -25,9 +26,12 @@ Schema 0.3.0 · Template release 0.4.0 (August 2026). See CHANGELOG.md for relea
 | LICENSE | MIT License |
 | CONTRIBUTING.md | Guidelines for community contributions |
 | PHILOSOPHY.md | Why this exists, what I believe, and what this project will never do |
-| CLAUDE.md | Guidance for Claude Code sessions working in this repo |
-| .claude/skills/ | 14 thin SKILL.md wrappers — native Claude Code slash commands pointing at skills/ |
-| .claude/commands/ | Legacy slash-command wrappers (kept one release for backward compatibility) |
+| AGENTS.md | Tool-agnostic instructions every AI agent reads: safety, data handling, file rules |
+| CLAUDE.md | Claude Code specifics; imports AGENTS.md |
+| .agents/skills/ | 20 thin SKILL.md wrappers in the cross-tool Agent Skills format, pointing at skills/ |
+| .claude/skills/ | 20 thin SKILL.md wrappers: native Claude Code slash commands pointing at skills/ |
+| .claude/commands/ | Legacy underscore slash commands (/health_memo and the rest), kept as aliases and removed in v0.6.0 |
+| .claude/settings.json | Turns off Claude Code auto memory for this folder |
 | .gitignore | Prevents accidental commits of personal health data |
 
 ### State Files
@@ -112,15 +116,17 @@ Analysis methodology files that any LLM can execute against your data.
 | skills/MASTER_ANALYSIS.md | Comprehensive 5-phase analysis: labs → genetics → cross-ref → protocol |
 | skills/HEALTH_MEMO.md | Amazon-style narrative health briefing with calibrated confidence |
 | skills/BASELINE_REPORT.md | First-run assessment: baselines, gap analysis, 90-day roadmap |
-| skills/RISK_ASSESSMENT.md | Risk factor review using ASCVD, Framingham, PGx, genetic modifiers |
-| skills/INTAKE.md | Scan inbox/, classify files, extract data, populate PHG, archive originals |
+| skills/RISK_ASSESSMENT.md | Risk factor review using the guideline-endorsed risk calculator for the user's region, pharmacogenomics, and genetic modifiers |
+| skills/INTAKE.md | Scan inbox/, classify files (including FHIR and C-CDA record exports and quick notes), extract data, populate PHG, archive originals |
 | skills/QUICKSTART.md | Guided onboarding wizard — 3-tier progressive setup from 15 min to full baseline |
 | skills/MAINTENANCE.md | Scheduled review — staleness audit, cross-reference validation, auto-updates |
 | skills/EXPERIMENT.md | Design, monitor, and evaluate N-of-1 self-experiments with pre-committed criteria |
-| skills/FACT_AUDIT.md | Re-verify a prior report's load-bearing claims against primary sources |
-| skills/SPECIALIST_TRANSLATOR.md | Specialty-native handoff briefs with pertinent negatives and draft ICD-10 codes |
+| skills/FACT_AUDIT.md | Re-verify a report's claims, or the graph itself, against primary sources; best run blind |
+| skills/SPECIALIST_TRANSLATOR.md | Specialty-native handoff briefs with pertinent negatives and draft diagnosis codes for clinician confirmation |
 | skills/TIMELINE.md | Rebuild TIMELINE.md from all dated events with lag annotations |
 | skills/DASHBOARD.md | Render the graph into a self-contained HTML dashboard via the fixed shell |
+| skills/UPGRADE.md | Bring an existing graph up to a newer template release without touching its data |
+| skills/SAFETY.md | The protocol every skill hands off to if someone may be in danger; not run on request |
 
 ### Workflow Skills
 Multi-step automations that chain PHG analysis with external connectors.

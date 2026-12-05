@@ -16,7 +16,7 @@ Every time you run a skill (SUPPLEMENT_REVIEW, RISK_ASSESSMENT, HEALTH_MEMO, etc
 |-------|-------------|--------|-------------|
 | HEALTH_MEMO | `health_memo_YYYY-MM-DD` | .md, .docx, .pdf | Amazon-style narrative briefing with calibrated confidence |
 | BASELINE_REPORT | `baseline_report_YYYY-MM-DD` | .md, .docx, .pdf | First-run assessment: baselines, gap analysis, 90-day roadmap |
-| RISK_ASSESSMENT | `risk_assessment_YYYY-MM-DD` | .md, .docx, .pdf | Clinical risk stratification (ASCVD, Framingham, PGx) |
+| RISK_ASSESSMENT | `risk_assessment_YYYY-MM-DD` | .md, .docx, .pdf | Risk factor review using the guideline-endorsed risk calculator for the user's region, pharmacogenomics, and genetic modifiers |
 | SUPPLEMENT_REVIEW | `supplement_review_YYYY-MM-DD` | .md, .html | Stack evaluation against labs, genetics, evidence base |
 | DOCTOR_PREP | `doctor_prep_YYYY-MM-DD` | .md, .docx | Structured visit brief for a specific appointment |
 | PATTERN_DETECTION | `pattern_detection_YYYY-MM-DD` | .md, .html | Correlation scan across symptoms, sleep, supplements, calendar |
@@ -74,9 +74,9 @@ Reports can be generated in multiple formats depending on the use case:
 
 ## How reports compound over time
 
-The real power of this directory isn't any single report — it's the longitudinal record.
+The value of this directory is the longitudinal record more than any single report.
 
-Run SUPPLEMENT_REVIEW quarterly and you can see how your stack evolved, what was added or dropped and why, and whether lab markers moved in the expected direction. Run RISK_ASSESSMENT annually and you can track whether your cardiovascular risk profile is improving. Run HEALTH_MEMO before and after a major protocol change and you have a before/after narrative.
+Run SUPPLEMENT_REVIEW quarterly and you can see how your stack evolved, what was added or dropped and why, and whether lab markers moved in the expected direction. Run RISK_ASSESSMENT annually to track your modifiable risk factors (blood pressure, lipids, glucose, smoking, weight). Compare risk estimates only when they come from the same calculator and version, and remember that estimated risk rises with age, so a higher estimate is not by itself a worsening. Run HEALTH_MEMO before and after a major protocol change and you have a before/after narrative.
 
 Skills that read `reports/` for historical context:
 - **HEALTH_MEMO** — references prior memos to track what changed since last review

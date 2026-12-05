@@ -1,8 +1,8 @@
 ---
-schema_version: "0.3.0"
+schema_version: "0.4.0"
 type: state
 created: 2025-09-28T19:10:00-06:00
-updated: 2026-06-12T08:30:00-06:00
+updated: 2026-08-14T10:00:00-06:00
 tags: [profile, demographics, conditions, medications, providers, sample]
 ---
 
@@ -14,7 +14,10 @@ tags: [profile, demographics, conditions, medications, providers, sample]
 - **Name:** Sam Rivera
 - **DOB:** 1988-03-15
 - **Sex:** Male
+- **Current hormone therapy:** None
 - **Blood type:** O+
+- **Height:** Not recorded
+- **Country:** United States
 - **Location:** Denver, CO
 - **Timezone:** America/Denver
 - **Emergency contact:** Jordan Alvarez (partner), 303-555-0142
@@ -45,6 +48,12 @@ tags: [profile, demographics, conditions, medications, providers, sample]
 - **Maternal lineage:** Grandmother with type 2 diabetes; no early cardiac events known.
 
 ## Mental Health History
+
+### Crisis plan
+- **Who to contact:** Jordan Alvarez (partner), 303-555-0142; Dr. Elena Chen's office (Denver Internal Medicine), 303-555-0188
+- **Local emergency number:** 911
+- **Crisis line:** 988 (call or text)
+- **Nearest emergency department:** Not filled in yet
 
 ### Diagnosed Conditions
 - None diagnosed
@@ -90,7 +99,7 @@ tags: [profile, demographics, conditions, medications, providers, sample]
 
 | Vaccine | Date | Booster Due | Provider/Location | Notes |
 |---------|------|-------------|-------------------|-------|
-| COVID-19 | 2025-10-05 | Annual | King Soopers Pharmacy, Denver | Updated seasonal dose |
+| COVID-19 | 2025-10-05 | Per the current national schedule (check each season) | King Soopers Pharmacy, Denver | Updated seasonal dose |
 | Influenza | 2025-10-05 | Annual (fall 2026) | King Soopers Pharmacy, Denver | Same visit as COVID dose |
 | Tdap | 2019-08-14 | 2029 | Denver Internal Medicine | |
 | Hepatitis B | Childhood series | — | Childhood records | Complete |
@@ -98,6 +107,7 @@ tags: [profile, demographics, conditions, medications, providers, sample]
 
 ## Reproductive Health
 - **Status:** N/A
+- **Pregnant, trying to conceive, or breastfeeding now:** N/A
 
 ## Environmental History
 
@@ -152,7 +162,7 @@ tags: [profile, demographics, conditions, medications, providers, sample]
 - **Name:** Dr. Marcus Webb, MD
 - **Practice:** Rocky Mountain Cardiology
 - **Reason:** Preventive consult: family history of premature MI, lipid trend review
-- **Last visit:** 2026-06-10 (first visit; CAC scan ordered, result pending)
+- **Last visit:** 2026-06-10 (first visit; CAC scan ordered, done late June 2026, result pending)
 
 ## Insurance
 - **Carrier:** (fictional) Summit Health Plans
@@ -166,7 +176,7 @@ tags: [profile, demographics, conditions, medications, providers, sample]
 - **Genetics:** 23andMe (v5 chip, raw data exported)
 - **HealthKit:** Not connected
 - **Microbiome:** None
-- **Imaging:** Rocky Mountain Cardiology (CAC scan ordered 2026-06-10, result pending)
+- **Imaging:** Rocky Mountain Cardiology (CAC scan ordered 2026-06-10, done late June 2026, result pending)
 
 ## Goals
 - Longevity; specifically avoiding my father's cardiac trajectory (MI at 52)

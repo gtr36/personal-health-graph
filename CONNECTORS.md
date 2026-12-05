@@ -1,8 +1,8 @@
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: meta
 created: 2026-04-08
-updated: 2026-08-14
+updated: 2026-12-04
 tags: [connectors, mcp, integrations, workflows]
 ---
 
@@ -15,6 +15,18 @@ The Personal Health Graph stores your data in plain markdown files. That's the f
 This file catalogs the external connectors (MCPs, APIs, and tools) that enhance what PHG can do. Each connector is categorized by function, with setup instructions and examples of how it integrates with PHG skills.
 
 **You don't need any of these to use PHG.** The core files and skills work with nothing but a local folder and an LLM. Connectors are force multipliers — each one you add creates new capabilities.
+
+---
+
+## Choosing connectors safely
+
+A connector is software that can read your data and, often, send it somewhere. Treat each one the way you would treat an app asking for access to your medical records.
+
+- **Prefer official connectors.** A connector published by the service itself (your lab, wearable, or record provider), or listed in your AI app's own connector directory, is the safer default.
+- **Check the publisher of community servers.** Copies of popular health-data MCP servers have been republished under look-alike names with malicious changes. Install from the original project's own page, check who publishes it, and prefer projects with visible maintenance.
+- **Grant the least access that works.** Read-only where possible, and only the folders or accounts the task needs.
+- **Remember where the data goes.** Anything a connector reads may be sent to that connector's service and to your AI provider. A connector to a third-party service is a decision to share with that service.
+- **Skills never require a connector.** Every analysis works from the local files alone.
 
 ---
 
@@ -38,13 +50,14 @@ Connectors that bring data *into* your Personal Health Graph.
 - **What it provides:** Transcripts and structured notes from meetings — including doctor appointments, health coaching sessions, and any conversation where health was discussed.
 - **PHG integration:** Extract action items, prescriptions discussed, lab orders requested, and follow-up tasks from meeting transcripts. Write relevant findings into `journal/`, `DOCTOR_QS.md`, or `PROTOCOLS.md`.
 - **Setup:** Install the Granola MCP connector. Grant access to meeting folders containing health-related meetings.
+- **Consent:** Record a visit only with the clinician's permission. Recording laws vary by place, and some require every party's consent.
 - **Example prompt:** *"Pull my last appointment with Dr. [Name] from Granola. Extract any lab orders, medication changes, and follow-up instructions. Update DOCTOR_QS.md with the visit summary and add any new action items."*
 
 ### Gmail
 - **What it provides:** Email content — lab result notifications, appointment confirmations, prescription alerts, provider correspondence, insurance communications.
 - **PHG integration:** Extract lab result PDFs from email attachments, capture appointment scheduling details, identify provider communications that need follow-up.
 - **Setup:** Install the Gmail MCP connector. Grant read access.
-- **Example prompt:** *"Search my Gmail for emails from Function Health or Quest Diagnostics in the last 30 days. If there are new lab results, extract the data and update LABS_HISTORY.md."*
+- **Example prompt:** *"Search my Gmail for emails from my lab in the last 30 days. If there are new lab results, save the attachments to inbox/ and run the INTAKE skill on them."*
 
 ### Apple HealthKit / Health App
 - **What it provides:** Daily aggregates from Apple Watch and connected devices — steps, heart rate, HRV (SDNN), sleep, blood oxygen, respiratory rate, noise exposure, cardio fitness (VO2 max estimate).
@@ -109,15 +122,15 @@ Connectors that provide scientific evidence and clinical data to enhance analysi
 
 ### ICD-10 Code Lookup
 - **What it provides:** International Classification of Diseases codes — the standardized coding system used by healthcare providers and insurers.
-- **PHG integration:** Translate between clinical terminology and ICD-10 codes for insurance claims, medical records requests, and provider communications. Useful when requesting specific lab panels or understanding diagnosis codes on EOBs.
-- **Which skills use it:** DOCTOR_PREP (ensuring correct diagnostic codes), PHYSICIAN_REPORT workflow.
+- **PHG integration:** Translate between clinical terminology and ICD-10 codes for insurance claims, medical records requests, and provider communications. Useful when requesting specific lab panels or understanding diagnosis codes on EOBs. ICD-10-CM is the United States version; other countries use their own ICD-10 modification or ICD-11. Codes go only on diagnoses a clinician has made, labeled as drafts for the clinician to confirm.
+- **Which skills use it:** DOCTOR_PREP (draft codes for clinician confirmation), PHYSICIAN_REPORT workflow.
 - **Example prompt:** *"Look up the ICD-10 codes for the conditions in my PROFILE.md. Add them as a reference so I can verify they match what's on my medical records."*
 
 ### NPI Registry
-- **What it provides:** National Provider Identifier lookup — verify provider credentials, specialties, and practice locations.
-- **PHG integration:** Verify provider information in PROFILE.md, find specialists by specialty and location, confirm credentials before appointments.
+- **What it provides:** National Provider Identifier lookup (United States only): a provider's listed name, practice location, and self-reported specialty.
+- **PHG integration:** Confirm provider details in PROFILE.md and find specialists by specialty and location. The registry does not verify licensure or board certification; check those with the state licensing board and the certifying board.
 - **Which skills use it:** DOCTOR_PREP, PHYSICIAN_REPORT workflow.
-- **Example prompt:** *"Look up Dr. [Name]'s NPI to confirm their specialty and board certification status before my appointment."*
+- **Example prompt:** *"Look up Dr. [Name]'s NPI to confirm their practice address and listed specialty before my appointment."*
 
 ---
 
@@ -127,7 +140,7 @@ Connectors that push PHG analysis outputs to external tools for action, presenta
 
 ### Notion
 - **What it provides:** Structured documents, databases, and wikis.
-- **PHG integration:** Publish formatted health reports (HEALTH_MEMO, BASELINE_REPORT, RISK_ASSESSMENT outputs) as polished Notion pages. Create a Notion database tracking supplements, lab results, or protocol changes with richer formatting than markdown. Share specific pages with providers or health coaches.
+- **PHG integration:** Publish formatted health reports (HEALTH_MEMO, BASELINE_REPORT, RISK_ASSESSMENT outputs) as polished Notion pages. Create a Notion database tracking supplements, lab results, or protocol changes with richer formatting than markdown. Share specific pages with providers or health coaches. Keep pages private by default and share with a named person's account rather than a public link, since anyone with a link may be able to open the page.
 - **Setup:** Install the Notion MCP connector. Create a dedicated PHG workspace or database.
 - **Example prompt:** *"Take my latest HEALTH_MEMO and publish it as a Notion page in my Health workspace. Format it with proper headers, callout blocks for key findings, and a linked database for the decision register."*
 
@@ -188,7 +201,7 @@ The real power isn't in any single connector — it's in chaining them. Here are
 
 PHG is designed to be extended. If you use a tool not listed here:
 
-1. **Check for an MCP connector.** Many tools have MCP server implementations. Search the official MCP Registry (https://registry.modelcontextprotocol.io) and your AI client's connector directory.
+1. **Check for an MCP connector.** Many tools have MCP server implementations. Search the official MCP Registry (https://registry.modelcontextprotocol.io) and your AI client's connector directory, and apply the checks in "Choosing connectors safely" above.
 2. **Determine the category.** Is this tool an input source, a research API, or an output destination?
 3. **Add it to this file** under the appropriate section with: what it provides, how it integrates with PHG, which skills use it, and setup instructions.
 4. **Update relevant skills** if the new connector adds a data source they should read or an output option they should support.

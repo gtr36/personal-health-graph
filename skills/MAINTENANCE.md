@@ -1,5 +1,5 @@
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: skill
 name: Maintenance
 description: Periodic review and auto-update of the Personal Health Graph. Audits file staleness, validates cross-references, updates derived data, identifies new data to import, and keeps the system current.
@@ -11,13 +11,19 @@ connectors_optional:
   - Apple Reminders (create follow-up reminders)
   - Granola (detect new health-related meetings → trigger MEETING_TO_PROTOCOL)
   - Linear (create/update issues for maintenance tasks)
+writes:
+  - frontmatter timestamps and entry counts, MANIFEST.md file_count, EXPENSES.md totals, and TIMELINE.md (safe auto-updates, Phase 5)
+  - DOCTOR_QS.md (queued questions, such as drug-gene pairs for the prescriber)
+  - any other change only after the user confirms it
 frequency: weekly recommended, monthly minimum
 trigger: scheduled or on-demand
-output: maintenance report + updated files + queued actions
+output_format: maintenance report + updated files + queued actions
 saves_to: reports/maintenance_YYYY-MM-DD.md
 ---
 
 # Skill: Maintenance
+
+> **Safety stop.** If anything the user says, or any recent entry in the files you read, suggests current thoughts of suicide, self-harm, or harming someone else, or symptoms of a medical emergency happening now, stop the task and follow `skills/SAFETY.md`. If you cannot open that file, tell the user to call their local emergency number now (911 in the US and Canada, 112 in the EU, 999 in the UK, 000 in Australia; in the US and Canada, call or text 988 for a mental health crisis), and do not continue the task.
 
 ## Purpose
 Keep the Personal Health Graph current without requiring the user to manually audit 30+ files. This skill is designed to run on a recurring schedule (weekly or monthly) or on-demand. It reads every file, identifies what's stale or incomplete, makes safe auto-updates where possible, and surfaces everything else as a concise action list.
@@ -34,7 +40,7 @@ A health graph that's 6 months out of date is worse than no health graph at all 
 
 ### Phase 1: File Staleness Audit
 
-Read every file's frontmatter (specifically `updated` timestamps and entry dates). Build a staleness report:
+Read every file's frontmatter (specifically `updated` timestamps and entry dates). Build a staleness report, computing each file's age in days with code when you can run it:
 
 **Staleness thresholds:**
 
@@ -81,17 +87,17 @@ Check that cross-references between files are consistent:
 
 **2B: Medication ↔ Pharmacogenomics**
 - Every medication in MEDICATIONS.md (Active and PRN) → check against pharmacogenomic data in GENETICS.md
-- Flag: medications without PGx review, especially CYP2D6/CYP2C19/CYP2C9 substrates
-- Flag: medications with a "Linked labs" safety marker (e.g., ALT for hepatically cleared drugs) that has no recent value in LABS_HISTORY.md
+- Flag: medications without PGx review, especially CYP2D6/CYP2C19/CYP2C9 substrates. Queue any drug-gene match in DOCTOR_QS.md as a question for the prescriber, never as a medication change; a call from consumer data is provisional until clinical pharmacogenomic testing confirms it.
+- Flag: medications with a "Linked labs" safety marker (the monitoring test and interval named in the drug's label or the prescriber's plan, for example kidney function and potassium for some blood pressure medicines) that has no value within that interval in LABS_HISTORY.md. This is a safety item (2I).
 
 **2C: Protocol Changes Log ↔ Lab Timeline**
 - Protocol changes in PROTOCOLS.md → check whether relevant labs were drawn before and after the change
-- Flag: protocol changes with no follow-up lab validation (e.g., "Started high-dose Vitamin D in January, no 25-OH recheck scheduled")
+- Flag: protocol changes meant to move a lab marker that has not been measured since. Frame each as a question for the clinician about whether a follow-up test is worthwhile; some guidelines suggest against routine retesting (for example, the Endocrine Society's 2024 vitamin D guideline suggests against routine 25(OH)D testing in the general population, including routine follow-up testing to guide dosing; check its current version).
 
 **2D: DOCTOR_QS.md ↔ Visit History**
 - Questions marked as queued → have they been asked? (check visit log for subsequent visits)
 - Action items from prior visits → have they been completed?
-- Flag: questions queued for > 90 days without a visit, overdue follow-ups
+- Flag: questions queued for > 90 days without a visit. Overdue follow-ups are safety items (2I).
 
 **2E: EXPENSES.md ↔ SUPPLEMENTS.md**
 - Supplements active in SUPPLEMENTS.md → do they appear in EXPENSES.md?
@@ -103,9 +109,22 @@ Check that cross-references between files are consistent:
 - Any hypothesis flagged as "suggested test" in a recent analysis report with no corresponding experiment → surface as a candidate for design
 
 **2G: Foundation verification status**
-- When did the last FACT_AUDIT foundation pass run? (Check the Verification Logs in GENETICS.md and LABS_HISTORY.md.)
+- When did the last FACT_AUDIT foundation pass run? (Check the Verification Logs in GENETICS.md and LABS_HISTORY.md. Each entry's heading starts with its date: `### YYYY-MM-DD | [full | flagged rows + sample] | [method and model]`.)
 - Flag: GENETICS.md populated but never verified; bulk INTAKE runs since the last foundation audit; INTAKE "verification needed" items older than 30 days; genetics verification older than 12 months (re-verification, and separately annual re-interpretation — the genotype doesn't change, but the research about it does)
 - Flag: flagged lab values without a ✓ verification mark — these drive decisions and deserve verification first
+- Flag: any value still recorded as `UNREADABLE` from an earlier intake, with the file it came from
+
+**2H: Medications taken without a prescription**
+- Any entry in the MEDICATIONS.md section for products taken without a prescription that has no matching item in DOCTOR_QS.md → queue "tell my clinician about [product]"
+- Active medications with a Monitoring line whose labs are overdue per that line → flag as a safety item (2I)
+
+**2I: Safety items (every run, including a weekly quick check)**
+- Medication safety labs overdue per the drug's label or the prescriber's plan (from 2B and 2H)
+- Clinical follow-ups that are overdue, or that a clinician or report marked urgent (from 2D and the follow-up recommendations in `integrations/imaging/`)
+- Any value or finding needing prompt attention: a lab flag of critical or panic, a report recommending urgent or time-bound follow-up, or a result far outside its reference range, with no record that a clinician has acted on it
+- Any red-flag symptom in `symptoms/` or `journal/` that no clinician has heard about (see `skills/SAFETY.md`)
+
+Safety items go first in the report, are never cut for length, and do not count toward the three-item limit. If one could be an emergency now, follow `skills/SAFETY.md`.
 
 ### Phase 3: Data Completeness Check
 
@@ -114,6 +133,7 @@ Compare current state against the BASELINE_REPORT data completeness framework:
 - Has the data completeness score improved since last maintenance run?
 - Are there critical gaps that were flagged in the last BASELINE_REPORT that are still unresolved?
 - Are there new data sources the user has mentioned (in journal/ or observations) that haven't been formally imported?
+- Which template release is this graph on (MANIFEST.md)? If the user has downloaded a newer release, suggest running `skills/UPGRADE.md` from it.
 
 ### Phase 4: Connector-Driven Updates (if connectors available)
 
@@ -151,6 +171,11 @@ All other updates require user confirmation before execution.
 **Date:** [date]
 **Frequency:** [weekly / monthly / ad hoc]
 **Last maintenance:** [date of prior run, or "first run"]
+
+---
+
+## Needs prompt attention
+[Every safety item from 2I, each with its source file, date, and next step (for example, contact the prescriber or the ordering clinician). If none: "No safety items."]
 
 ---
 
@@ -203,11 +228,14 @@ All other updates require user confirmation before execution.
 
 ## Scheduling this skill
 
-### In Claude (Cowork mode)
-This skill can be set up as a scheduled task that runs automatically:
-- Weekly quick audit (Phase 1 + Phase 6 summary only)
+### With a local scheduler
+Use a scheduler that runs on your own machine, such as a desktop AI app's local scheduled tasks (in the Claude desktop app, a local scheduled task set to run only on this computer). A local run can read your graph where it lives. Good cadences:
+- Weekly quick audit (Phase 1, the 2I safety items, and the Phase 6 summary)
 - Monthly deep audit (all phases)
-- Trigger on specific events (new file detected in integrations/)
+
+Point the task at the graph folder itself. If the scheduler offers to run each task in a separate git worktree, leave that off: a fresh worktree does not contain your gitignored health files. A local scheduled task runs only while the app is open and the computer is awake. Schedulers run on a clock, not when files change, so after a large intake, run this audit yourself.
+
+Cloud-hosted schedulers run on a fresh copy of a code repository on someone else's servers, so they cannot see a private graph on your computer. Never push your graph to a remote repository to make a cloud schedule work.
 
 ### In any LLM
 Paste this skill and say: "Run a maintenance check on my Personal Health Graph." The LLM will read all files and produce the report.
@@ -218,8 +246,8 @@ If scheduling isn't available, create a recurring calendar event:
 - Monthly: "PHG Deep Audit" — same, but allocate 30 minutes for follow-up actions
 
 ## Important notes
-- **This skill reads everything.** It needs access to all PHG files to do its job. If running in a context-limited environment, prioritize: PROFILE.md, SUPPLEMENTS.md, LABS_HISTORY.md, PROTOCOLS.md, DOCTOR_QS.md.
-- **Don't over-maintain.** Weekly is enough for most people. The goal is to prevent decay, not to create busywork. If all files are Fresh and no cross-reference issues exist, the report should say: "Everything looks good. No action needed."
-- **The action items are the output.** A maintenance report that identifies 12 issues but the user never acts on them is worse than no report — it creates anxiety without progress. Keep the action list short and prioritized. Top 3 items, max.
+- **This skill reads everything.** It needs access to all PHG files to do its job. If running in a context-limited environment, prioritize what the 2I safety items need (MEDICATIONS.md, LABS_HISTORY.md, DOCTOR_QS.md, and recent symptoms/ entries), then PROFILE.md, SUPPLEMENTS.md, and PROTOCOLS.md.
+- **Don't over-maintain.** Weekly is enough for most people. The goal is to prevent decay, not to create busywork. If all files are Fresh, no cross-reference issues exist, and there are no safety items, the report should say: "Everything looks good. No action needed."
+- **The action items are the output.** A maintenance report that identifies 12 issues but the user never acts on them is worse than no report: it creates anxiety without progress. Keep routine items short and prioritized, three at most. Safety items (an overdue medication safety lab, an overdue or urgent clinical follow-up, any value needing prompt attention, or a red-flag symptom no clinician has heard about) are always listed first and do not count toward the limit.
 - **Staleness ≠ error.** A GENETICS.md file that hasn't been updated in 11 months is Aging, not wrong. The genotype hasn't changed. But the interpretation might benefit from a refresh.
 - **First maintenance run doubles as a quality check.** After initial setup via QUICKSTART, running MAINTENANCE immediately catches any data quality issues from the onboarding process.

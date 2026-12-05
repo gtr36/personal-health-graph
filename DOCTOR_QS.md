@@ -1,5 +1,5 @@
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: state
 created:    # YYYY-MM-DDTHH:MM:SS±HH:MM
 updated:    # YYYY-MM-DDTHH:MM:SS±HH:MM
@@ -22,7 +22,7 @@ visit log, the better the prep output for future appointments.
 
 ### For PCP (next visit)
 <!-- Add questions as they come up. Include the date you thought of it. -->
-<!-- - [ ] Should I get a cortisol panel given recent sleep disruption? (added YYYY-MM-DD) -->
+<!-- - [ ] My sleep has been disrupted for six weeks; what would you check first, and is any testing worthwhile? (added YYYY-MM-DD) -->
 <!-- - [ ] [Question about lab result or symptom pattern] (added YYYY-MM-DD) -->
 
 ### For [Specialist] (next visit)
@@ -36,7 +36,8 @@ TEMPLATE — copy this block after each provider visit:
 ### YYYY-MM-DD — [Provider Name], [Visit Type]
 - **Provider:** [Name, specialty]
 - **Type:** [Annual physical, follow-up, urgent, specialist consult, telehealth, etc.]
-- **Key findings:** [What was discussed, any diagnoses, physical exam findings]
+- **Key findings:** [What was discussed, diagnoses the clinician made, physical exam findings]
+- **Under evaluation:** [Possibilities the clinician is still working up; not diagnoses]
 - **Labs ordered:** [Any labs ordered, with expected turnaround]
 - **Imaging ordered:** [Any imaging ordered]
 - **Prescriptions:** [New or changed medications]

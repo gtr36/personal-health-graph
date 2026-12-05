@@ -1,5 +1,5 @@
 ---
-schema_version: "0.2.0"
+schema_version: "0.4.0"
 type: integration
 tier: summary
 period: # YYYY-MM

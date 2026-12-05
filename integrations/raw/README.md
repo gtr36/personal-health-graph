@@ -11,6 +11,7 @@ raw/
 ├── genetics/       ← Raw genotype files (.txt, .vcf), clinical panel PDFs
 ├── wearable/       ← CSV/JSON exports from wearable apps
 ├── healthkit/      ← Apple Health .xml export
+├── records/        ← Structured health record exports (FHIR .json, C-CDA/CCD .xml)
 ├── microbiome/     ← Microbiome test report PDFs and data files
 ├── imaging/        ← Radiology reports, DICOM files, scan PDFs
 ├── medical/        ← Visit notes, discharge summaries, vaccination records, medication lists
@@ -21,6 +22,7 @@ raw/
 ├── vitals/         ← BP monitor exports, scale data, ECG PDFs
 ├── cgm/            ← Dexcom Clarity, LibreView, Levels exports
 ├── nutrition/      ← Cronometer, MyFitnessPal daily exports
+├── captures/       ← Quick notes and voice-memo transcripts dropped in the inbox
 ├── billing/        ← EOBs, itemized bills, HSA/FSA records
 ├── environmental/  ← Water quality, mold, air quality, heavy metal reports
 └── other/          ← Anything that doesn't fit above

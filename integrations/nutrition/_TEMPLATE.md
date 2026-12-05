@@ -1,5 +1,5 @@
 ---
-schema_version: "0.2.0"
+schema_version: "0.4.0"
 type: integration
 tier: summary
 period: # YYYY-MM
@@ -16,9 +16,11 @@ tags: [nutrition, diet, YYYY-MM]
 
 ## Weekly Averages (if tracking)
 
-| Week | Calories | Protein (g) | Carbs (g) | Fat (g) | Fiber (g) | Alcohol (drinks) | Notes |
-|------|----------|-------------|-----------|---------|-----------|------------------|-------|
+| Week | Calories | Protein (g) | Carbs (g) | Fat (g) | Fiber (g) | Alcohol (g or standard drinks) | Notes |
+|------|----------|-------------|-----------|---------|-----------|--------------------------------|-------|
 | | | | | | | | |
+
+<!-- Alcohol: record grams of ethanol, or standard drinks with the definition you used. A standard drink's size differs by country (14 g of alcohol in the US, for example), so a count without its definition cannot be compared with a guideline. -->
 
 ## Notable Deviations
 

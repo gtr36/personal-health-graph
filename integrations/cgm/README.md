@@ -12,11 +12,12 @@ One file per month: `2026-08.md`, `2026-09.md`
 
 ## What to record daily
 
-- **Mean glucose** — the day's average
-- **Time in range (TIR)** — percentage of the day within your target band. Note which band you use: consumer optimization targets (commonly 70-140 mg/dL) are tighter than clinical diabetes targets (70-180 mg/dL). Pick one and be consistent.
-- **Variability (CV)** — coefficient of variation; the stability of the day
-- **Min / max** — the day's extremes
-- **Notable excursions** — spikes or dips worth remembering, with context: the meal, the workout, the stress, the poor night of sleep
+- **Mean glucose:** the day's average
+- **Time in range (TIR):** percentage of the day within a stated band. Note which band you use and its units (mg/dL or mmol/L), and keep it consistent. If you have diabetes or are pregnant, use the band your clinician sets. Without diabetes there is no validated target: a band such as 70-140 mg/dL (3.9-7.8 mmol/L) describes where most people without diabetes spend most of the day, not a goal, and rises after meals are normal.
+- **Variability (CV):** coefficient of variation; the stability of the day
+- **Min / max:** the day's extremes
+- **Device and sensor:** the model, and any change of sensor brand or model, since readings differ between devices
+- **Notable excursions:** spikes or dips worth remembering, with their context (the meal, the workout, the stress, the poor night of sleep)
 
 Not every day needs annotation. The daily numbers plus a handful of well-annotated events per week is the right density.
 
@@ -30,8 +31,11 @@ Not every day needs annotation. The daily numbers plus a handful of well-annotat
 ## Interpretation cautions
 
 - Consumer CGM wear is usually intermittent (a month here, a month there). Note wear periods explicitly — an empty month means "not worn," not "no data worth having."
-- Sensor readings lag blood glucose and individual sensors vary; single readings matter less than patterns.
-- CGM data in a non-diabetic context is an optimization signal, not a diagnostic. Persistent readings outside normal ranges belong in DOCTOR_QS.md, not in a self-directed protocol change.
+- Sensor readings lag blood glucose and individual sensors vary; single readings matter less than patterns. Compare patterns only within one device, and mark any device change.
+- In people without diabetes, CGM data has no validated targets linked to health outcomes, and a 2026 review in JAMA Internal Medicine found no evidence that wearing one improves health. Normal fluctuations are easy to overinterpret. No skill labels spikes, variability, or time in range as disease, or suggests cutting foods based on glucose curves alone.
+- Diabetes and prediabetes are diagnosed with laboratory tests interpreted by a clinician. Persistent readings outside the usual range belong in DOCTOR_QS.md, not in a self-directed protocol change.
+- Over-the-counter CGMs are cleared for people who do not use insulin and are not meant for diagnosis. Glucose estimates from watches or rings without a skin sensor are not reliable; the FDA has warned that it has not authorized any such device.
+- Low readings while asleep can be a sensor artifact from lying on it, so confirm a surprising reading with a fingerstick meter, if you have one, before changing anything. Do not wait to confirm when there are symptoms: low blood sugar with confusion, or one you need help to treat, is an emergency (see `skills/SAFETY.md`), and high readings with vomiting, marked thirst, frequent urination, or unexplained weight loss need prompt medical care.
 
 ## Cross-referencing with PHG
 

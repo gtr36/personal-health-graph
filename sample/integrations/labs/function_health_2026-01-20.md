@@ -27,7 +27,7 @@ tags: [labs, function-health, 2026-01, sample]
 | HbA1c | 5.6 | % | <5.7 | ✅ |
 | BUN | 17 | mg/dL | 6-20 | ✅ |
 | Creatinine | 1.05 | mg/dL | 0.76-1.27 | ✅ |
-| eGFR | 90 | mL/min | >60 | ✅ |
+| eGFR | 94 | mL/min/1.73 m² | >60 | ✅ |
 | Sodium | 140 | mmol/L | 134-144 | ✅ |
 | Potassium | 4.4 | mmol/L | 3.5-5.2 | ✅ |
 | ALT | 31 | U/L | 0-44 | ✅ |
@@ -55,6 +55,7 @@ tags: [labs, function-health, 2026-01, sample]
 - Medications at draw: lisinopril 10mg daily; atorvastatin 20mg started 10 days earlier (2026-01-10).
 - First-ever Lp(a) measurement: 78 nmol/L, marked borderline high on the report.
 - Reference ranges are as printed on the Function Health report and differ from Quest on some markers.
+- eGFR as reported: CKD-EPI 2021 creatinine equation (no race term).
 
 ## Linked Updates
 

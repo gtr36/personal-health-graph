@@ -11,7 +11,7 @@ Name the file by provider and date: `function_health_2026-02-15.md`, `quest_2025
 
 ```markdown
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: integration
 tier: summary
 source: "[Provider Name]"
@@ -88,10 +88,16 @@ tags: [labs, provider-name, YYYY-MM]
 3. Store in `raw/labs/`
 
 ### Requesting records you don't see online
-Under HIPAA (in the US), you have a legal right to obtain copies of all your lab results. If results aren't available through a patient portal, you can submit a medical records request directly to the lab or provider. Most must respond within 30 days.
+Under HIPAA (in the US), you have a legal right to obtain copies of your lab results. If results aren't available through a patient portal, you can submit a medical records request directly to the lab or provider. The time they have to respond is set by the HIPAA Privacy Rule's right of access, which HHS administers; check HHS's current right-of-access guidance for the deadline rather than relying on a number here. Outside the US, check your country's rules on patient access to health records.
 
 ### Tip: Using AI to extract lab data
 If you have a lab PDF, you can give it to any LLM and ask:
-> "Extract all biomarker values from this lab report into a markdown table with columns: Biomarker, Value, Unit, Reference Range, Flag (H/L/normal)."
+> "Extract all biomarker values from this lab report into a markdown table with columns: Biomarker, Value, Unit, Reference Range, Flag (H, L, or C where the lab marks a value critical, panic, or alert; blank when the value is within the printed range or no range is printed). Write 'not stated' when the report prints no range. Copy every value and unit exactly as printed. If anything is unreadable or ambiguous, write UNREADABLE and the reason instead of guessing."
 
-This is often faster than manual transcription.
+This is often faster than manual transcription. Check every row against the PDF before it goes into LABS_HISTORY.md; INTAKE does the same and lists anything it could not read.
+
+## Results that need attention now
+If a result is flagged critical, panic, or alert and no clinician has contacted you about it, contact the ordering clinician now, or an urgent care service if you cannot reach them. Patient portals can show results before a clinician has reviewed them. Every skill puts such a result first (see `skills/SAFETY.md`).
+
+## Multi-cancer early detection blood tests
+Record the test name, date, result, and any predicted cancer signal origin, using the template above. Before describing one of these tests as approved or recommended, check its current regulatory status and whether your national screening body recommends it. A positive result needs diagnostic follow-up with a clinician. A negative result does not rule out cancer and does not replace guideline-recommended screening.

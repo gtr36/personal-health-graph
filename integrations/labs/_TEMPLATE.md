@@ -1,5 +1,5 @@
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: integration
 subtype: lab_panel
 tier: summary
@@ -34,7 +34,10 @@ Also add key results to LABS_HISTORY.md for longitudinal tracking.
 | | | | | |
 
 <!--
-Flag options: ✅ normal | ⚠️ borderline | 🔴 out of range | ↑ high | ↓ low
+Flag options, matching LABS_HISTORY.md: H = high | L = low | C = critical as marked by the
+lab (make sure the ordering clinician knows; see skills/SAFETY.md) | blank = within the
+lab's stated range. Flag only against the range printed on this report. A value with no
+stated range gets no flag and "not stated" in the Reference Range column.
 -->
 
 ## Notes
@@ -48,7 +51,9 @@ recent illness, exercise prior to draw, etc.
 
 <!--
 After processing this panel, note which files were updated:
-- LABS_HISTORY.md — added rows for [biomarkers]
-- SUPPLEMENTS.md — adjusted [supplement] based on [finding]
-- DOCTOR_QS.md — added question about [result]
+- LABS_HISTORY.md: added rows for [biomarkers]
+- DOCTOR_QS.md: added question about [result]
+- SUPPLEMENTS.md: noted [finding] beside [supplement] for the next SUPPLEMENT_REVIEW
+  (a lab result alone does not change a dose; clinician-directed supplements change only
+  with the clinician)
 -->

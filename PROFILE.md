@@ -1,5 +1,5 @@
 ---
-schema_version: "0.2.0"
+schema_version: "0.4.0"
 type: state
 created:    # YYYY-MM-DDTHH:MM:SS±HH:MM
 updated:    # YYYY-MM-DDTHH:MM:SS±HH:MM
@@ -11,9 +11,12 @@ tags: [profile, demographics, conditions, medications, providers]
 ## Demographics
 - **Name:**
 - **DOB:**
-- **Sex:**
+- **Sex:** <!-- sex assigned at birth, as you choose to share; some reference ranges and risk calculators depend on it -->
+- **Current hormone therapy:** <!-- if any, as you choose to share: for example gender-affirming, menopausal, or testosterone therapy. Some reference ranges and risk calculators depend on it. Doses and prescribers go in MEDICATIONS.md -->
 - **Blood type:**
-- **Location:**
+- **Height:**
+- **Country:** <!-- decides which guidelines, risk calculators, screening programs, vaccine schedules, diagnosis coding systems, and lab units apply -->
+- **Location:** <!-- region (state, province, or similar) and city; some guidance differs by region, and it helps with provider searches and environmental factors -->
 - **Timezone:**
 - **Emergency contact:**
 
@@ -53,6 +56,14 @@ tags: [profile, demographics, conditions, medications, providers]
 <!-- Include diagnosed conditions, treatment history, and current providers. -->
 <!-- This section is critical for holistic analysis — mental and physical health are deeply interconnected. -->
 <!-- Psychiatric medications are also listed under Active Medications above for drug interaction checks. -->
+<!-- If you are having thoughts of suicide or self-harm right now, stop and contact a crisis line or your local emergency number. skills/SAFETY.md lists them. -->
+
+### Crisis plan
+<!-- Fill this in while things are calm, so you, or someone helping you, can find it fast. It is useful whatever your history. A clinician can help you make a fuller plan. If you are in danger now, call your local emergency number first. -->
+- **Who to contact:** <!-- people you trust, and your clinician's after-hours line if you have one, with phone numbers -->
+- **Local emergency number:** <!-- for example 911 in the US and Canada, 112 in the EU, 999 in the UK, 000 in Australia -->
+- **Crisis line:** <!-- for example 988 in the US and Canada (call or text). skills/SAFETY.md lists others, and findahelpline.com lists lines in other countries -->
+- **Nearest emergency department:** <!-- name and address -->
 
 ### Diagnosed Conditions
 <!-- Example: Generalized anxiety disorder (diagnosed 2021, managed by Dr. Lee, psychiatrist) -->
@@ -66,7 +77,8 @@ tags: [profile, demographics, conditions, medications, providers]
 
 ### Assessment Scores
 <!-- Track standardized scores over time. Full assessment history lives in integrations/assessments/. -->
-<!-- Example: PHQ-9: 6 (mild, 2026-03-15) | GAD-7: 4 (minimal, 2026-03-15) -->
+<!-- Example: PHQ-9 total: 6 (mild, 2026-03-15; item 9 negative) | GAD-7: 4 (minimal, 2026-03-15) -->
+<!-- PHQ-9 item 9 (thoughts of being better off dead or of self-harm) is a safety flag, not a score. Record it as positive or negative, with the date and whether a clinician followed up. Never trend it; trend only the total. A recent positive answer, or any positive answer with no record that a clinician followed up, starts skills/SAFETY.md. -->
 
 ### History
 <!-- Significant history: prior diagnoses, hospitalizations, medication trials, trauma history (as comfortable). -->
@@ -100,14 +112,16 @@ tags: [profile, demographics, conditions, medications, providers]
 
 ## Vaccination Record
 <!-- Core immunization history. Keep this updated for travel, provider visits, and public health context. -->
+<!-- Next due dates come from the current schedule of your national immunization authority, or from your clinician. This template does not set ages or intervals, because schedules change. -->
 
-| Vaccine | Date | Booster Due | Provider/Location | Notes |
-|---------|------|-------------|-------------------|-------|
-| <!-- COVID-19 --> | | | | <!-- brand, dose # --> |
-| <!-- Influenza --> | | | | <!-- annual --> |
-| <!-- Tdap --> | | | | <!-- every 10 years --> |
-| <!-- Shingles (Shingrix) --> | | | | <!-- 50+ or immunocompromised --> |
-| <!-- Pneumococcal --> | | | | |
+| Vaccine | Date | Next Due (per your schedule) | Provider/Location | Notes |
+|---------|------|------------------------------|-------------------|-------|
+| <!-- COVID-19 --> | | | | <!-- product, dose # --> |
+| <!-- Influenza --> | | | | <!-- season --> |
+| <!-- Tetanus, diphtheria, pertussis (Tdap or Td) --> | | | | |
+| <!-- Shingles --> | | | | <!-- product, dose # --> |
+| <!-- Pneumococcal --> | | | | <!-- product --> |
+| <!-- RSV --> | | | | <!-- product --> |
 | <!-- Hepatitis A --> | | | | |
 | <!-- Hepatitis B --> | | | | |
 | <!-- MMR --> | | | | |
@@ -121,13 +135,14 @@ tags: [profile, demographics, conditions, medications, providers]
 <!-- Cycle tracking data lives in integrations/cycle/ for detailed monthly logs. -->
 
 - **Status:** <!-- premenopausal, perimenopausal, postmenopausal, N/A -->
+- **Pregnant, trying to conceive, or breastfeeding now:** <!-- no, pregnant (estimated due date), trying to conceive, or breastfeeding. Update it whenever it changes. While any of these applies, supplement, medication, and self-experiment questions go to your clinician first, and some lab results are read differently. -->
 - **Cycle tracking:** <!-- app or method used (Clue, Flo, Oura, Natural Cycles, BBT, none) -->
 - **Average cycle length:** <!-- e.g., 28 days -->
 - **Average period duration:** <!-- e.g., 5 days -->
 - **Contraception:** <!-- type, brand, start date -->
 - **Fertility goals:** <!-- actively trying, future planning, not applicable -->
 - **Fertility history:** <!-- pregnancies, births, losses, IVF/IUI, if relevant -->
-- **HRT/Hormone therapy:** <!-- type, dose, provider, start date — also listed in Active Medications -->
+- **HRT/Hormone therapy:** <!-- type, provider, start date. Also note it under Current hormone therapy in Demographics; doses live in MEDICATIONS.md -->
 - **Significant history:** <!-- PCOS, endometriosis, fibroids, ovarian cysts, etc. -->
 - **Notes:**
 
@@ -157,7 +172,7 @@ tags: [profile, demographics, conditions, medications, providers]
 - **Building age:** <!-- relevant for lead paint, asbestos in older construction -->
 
 ### Chemical & Toxin Exposure
-- **Dental amalgams:** <!-- number, removal history — relevant for mercury exposure -->
+- **Dental amalgams:** <!-- number and location. Decisions about fillings belong with your dentist. The US FDA, for example, advises against removing intact fillings to prevent disease, because removal can cost healthy tooth structure and briefly raise mercury vapor exposure. -->
 - **Heavy metal exposure:** <!-- occupational, geographic, dietary (high fish consumption, etc.) -->
 - **Pesticide/herbicide exposure:** <!-- residential, occupational, dietary preferences (organic, etc.) -->
 - **Personal care products:** <!-- notable exposures, clean product preferences -->

@@ -1,5 +1,5 @@
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: skill
 subtype: workflow
 name: Meeting to Protocol
@@ -12,25 +12,26 @@ reads:
   - DOCTOR_QS.md
   - LABS_HISTORY.md
 writes:
-  - MEDICATIONS.md (medication starts, stops, dose changes from the visit)
-  - PROFILE.md (new diagnoses)
+  - MEDICATIONS.md (medication starts, stops, and dose changes from the visit, after the user confirms them)
+  - PROFILE.md (diagnoses the clinician stated as established, after the user confirms them)
   - SUPPLEMENTS.md (additions, dose adjustments, discontinuations)
   - PROTOCOLS.md (protocol changes log)
-  - DOCTOR_QS.md (visit log, lab orders, carried-forward questions)
-  - LABS_HISTORY.md (new values discussed in visit)
-connectors_required:
-  - Granola (meeting transcripts)
+  - DOCTOR_QS.md (visit log, including items under evaluation and lab values mentioned in the visit; lab orders; carried-forward questions)
+connectors_required: none (a pasted transcript, the user's notes, or the after-visit summary works)
 connectors_optional:
+  - Granola (meeting transcripts)
   - Gmail (provider correspondence, lab notifications)
   - Google Calendar or Fantastical (protocol scheduling)
   - Linear (issue tracking for follow-ups)
   - Apple Reminders (time-based follow-ups)
 trigger: after any health-related meeting (doctor visit, health coaching, therapy, wellness consultation)
-output: updated PHG files + calendar events + tracked action items
+output_format: updated PHG files + calendar events + tracked action items
 saves_to: reports/meeting_summary_YYYY-MM-DD.md
 ---
 
 # Workflow Skill: Meeting to Protocol
+
+> **Safety stop.** If anything the user says, or any recent entry in the files you read, suggests current thoughts of suicide, self-harm, or harming someone else, or symptoms of a medical emergency happening now, stop the task and follow `skills/SAFETY.md`. If you cannot open that file, tell the user to call their local emergency number now (911 in the US and Canada, 112 in the EU, 999 in the UK, 000 in Australia; in the US and Canada, call or text 988 for a mental health crisis), and do not continue the task.
 
 ## Purpose
 After a health-related meeting — doctor visit, specialist consultation, health coaching session, therapy appointment — this workflow extracts every actionable piece of information from the transcript, updates the relevant PHG files, schedules new protocols into your calendar, and creates trackable follow-up items so nothing falls through the cracks.
@@ -48,7 +49,9 @@ The gap between "doctor said to do X" and "X actually happens" is where most hea
 
 ### Phase 1: Extract from meeting transcript
 
-**Connect to Granola** and retrieve the transcript for the specified meeting.
+**Confirm permission to record.** Before processing a recording, ask whether the user had permission from the clinician or other provider to record the session. Consent rules vary by place, and some require every party's consent. If they did not have permission, or are unsure, leave the recording unprocessed and work from the user's own notes and the after-visit summary instead.
+
+**Get the visit record.** If Granola is connected, retrieve the transcript for the specified meeting. Otherwise ask the user to paste the transcript, their notes, or the after-visit summary.
 
 Parse the transcript for the following categories. Be thorough — physicians often mention important items in passing, not as formal recommendations.
 
@@ -58,8 +61,10 @@ Parse the transcript for the following categories. Be thorough — physicians of
 - Medications discontinued
 - Medications to taper or wean off
 
+Every medication name, dose, and schedule taken from a transcript is unverified. Speech-to-text can garble sound-alike drug names and numbers (fifteen and fifty, mg and mcg). Before writing anything to MEDICATIONS.md or creating an event or reminder, show each extracted item to the user and ask them to confirm it against the pharmacy label, the prescription, or the after-visit summary. If they cannot confirm an item yet, record it marked UNVERIFIED and keep its dose out of every event and reminder until they do.
+
 **2. Lab orders:**
-- Tests ordered (name, ICD-10 code if mentioned, fasting requirements)
+- Tests ordered (name, the reason given, fasting requirements)
 - When to get them done (immediately, in X weeks, at next visit)
 - Where to go (specific lab, any lab, hospital lab)
 - Whether results will be sent or need follow-up
@@ -83,8 +88,8 @@ Parse the transcript for the following categories. Be thorough — physicians of
 - Questions that weren't answered (carry forward to next visit)
 
 **6. Diagnoses or assessments discussed:**
-- New diagnoses
-- Working diagnoses or differentials being considered
+- New diagnoses the clinician stated as established
+- Working diagnoses, differentials, or rule-outs being considered
 - Risk factors flagged
 - "Watch and wait" items with criteria for escalation
 
@@ -110,14 +115,14 @@ For each category extracted, update the appropriate file:
 
 | Extracted Data | PHG File | Action |
 |---------------|----------|--------|
-| Medication changes | MEDICATIONS.md → Active / Discontinued | Add new entries with prescriber and indication; move stopped medications to Discontinued with date and reason |
+| Medication changes | MEDICATIONS.md → Active / Discontinued | After the user confirms each item (Phase 1), add new entries with prescriber and indication; move stopped medications to Discontinued with date and reason. Mark any item not yet confirmed UNVERIFIED |
 | Lab orders | DOCTOR_QS.md → add to queued items | Document what was ordered and when |
 | Supplement changes | SUPPLEMENTS.md | Add new, adjust doses, move to Discontinued |
 | Protocol changes | PROTOCOLS.md → Protocol Changes Log | Add dated entry with what changed and why |
 | Visit summary | DOCTOR_QS.md → Visit Log | Add full visit summary with date and provider |
-| New diagnoses | PROFILE.md → Conditions section | Add with date and diagnosing provider |
+| New diagnoses | PROFILE.md → Active Conditions | Add only a diagnosis the clinician stated as established and the user confirms, ideally against the after-visit summary, with date and diagnosing provider. Record working diagnoses, differentials, and rule-outs in the DOCTOR_QS.md visit log as under evaluation, with the date, never as conditions |
 | Unresolved questions | DOCTOR_QS.md → Questions queue | Carry forward with context |
-| Lab results discussed | LABS_HISTORY.md | Update if new values were mentioned |
+| Lab results discussed | DOCTOR_QS.md → Visit Log | Never add spoken values to LABS_HISTORY.md. Note them as mentioned in the visit and awaiting the report, then import the values from the lab report through `skills/INTAKE.md` when it arrives |
 
 **Important:** When updating files, preserve existing data. Append, don't overwrite. Use the Protocol Changes Log in PROTOCOLS.md to document why changes were made — this is critical for future pattern analysis.
 
@@ -128,7 +133,7 @@ For each new protocol or changed protocol, create calendar events:
 **Recurring events:**
 - New supplement timing → recurring daily event in Health calendar
 - New exercise protocol → recurring events at specified frequency
-- Medication schedule changes → recurring daily event with dose in title
+- Medication schedule changes → recurring daily event; put the dose in the title only after the user has confirmed it (Phase 1)
 
 **One-time events:**
 - Lab draw → single event with fasting instructions in notes, scheduled per provider timeline
@@ -168,7 +173,7 @@ For time-sensitive follow-ups that benefit from push notifications:
 - "Schedule follow-up with Dr. [Name]" — reminder set for 1 week before the target window
 - "Lab draw: [test name]" — reminder set for the date to get labs done, with fasting note
 - "Refill [medication/supplement]" — reminder based on days of supply remaining
-- "Check lab results" — reminder set for expected results date (typically 3-7 days post-draw)
+- "Check lab results" — reminder set for the results date the clinic or lab gave; if none was given, ask the user when to check
 
 ### Phase 7: Generate summary
 
@@ -177,7 +182,7 @@ Produce a concise summary of everything that was done:
 ```
 ## Meeting-to-Protocol Summary
 **Meeting:** [Provider name], [Date]
-**Source:** Granola transcript + [Gmail if used]
+**Source:** [Granola transcript, pasted transcript, notes, or after-visit summary] + [Gmail if used]
 
 ### Files Updated
 - [List each PHG file modified with a one-line description of what changed]
@@ -194,6 +199,9 @@ Produce a concise summary of everything that was done:
 ### Items Requiring Manual Action
 - [Anything that couldn't be automated — e.g., "Call insurance to request prior auth for MRI"]
 
+### Unverified or Pending
+- [Medication details marked UNVERIFIED, diagnoses still under evaluation, and lab values mentioned in the visit that await the report]
+
 ### Open Questions Carried Forward
 - [Questions from DOCTOR_QS.md that weren't resolved in this visit]
 ```
@@ -201,5 +209,5 @@ Produce a concise summary of everything that was done:
 ## Important notes
 - **Respect meeting privacy.** If the meeting transcript contains sensitive personal content beyond health action items (e.g., therapy session details, personal relationship discussions), extract only the actionable health items. Do not store session content.
 - **Verify before creating.** Before creating calendar events or Linear issues, present the proposed items to the user for confirmation. A misinterpreted transcript item becoming a recurring calendar event is disruptive.
-- **Degrade gracefully.** If only Granola is connected (no Calendar, no Linear, no Reminders), the workflow still works — it just stops at Phase 3 (PHG file updates) and lists the remaining items as manual actions.
+- **Degrade gracefully.** If no Calendar, Linear, or Reminders connector is available, the workflow still works: it stops at Phase 3 (PHG file updates) and lists the remaining items as manual actions.
 - **Capture uncertainty.** If the transcript is ambiguous about a recommendation ("you might want to consider..." vs. "I'm prescribing..."), note the confidence level. Don't create calendar events for tentative suggestions.

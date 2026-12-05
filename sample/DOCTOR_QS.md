@@ -1,8 +1,8 @@
 ---
-schema_version: "0.3.0"
+schema_version: "0.4.0"
 type: state
 created: 2025-09-28T20:15:00-06:00
-updated: 2026-06-10T17:30:00-06:00
+updated: 2026-06-29T21:45:00-06:00
 tags: [doctor, questions, visits, providers, sample]
 ---
 
@@ -17,8 +17,9 @@ tags: [doctor, questions, visits, providers, sample]
 - [ ] Muscle aches on and off since February, both legs, not tied to workouts. Could these be statin-related? (added 2026-05-19)
 
 ### For Cardiology (Dr. Webb, follow-up after CAC result)
-- [x] Should I get a CAC score? (added 2026-05-24; asked 2026-06-10; CAC scan ordered, result pending)
+- [x] Should I get a CAC score? (added 2026-05-24; asked 2026-06-10; CAC scan ordered, done late June 2026, result pending)
 - [ ] If the CAC comes back non-zero, what changes? (added 2026-06-10)
+- [ ] If the CAC comes back zero, does the family history still support treatment? (added 2026-06-10)
 
 ## Visit Log
 
@@ -51,7 +52,7 @@ tags: [doctor, questions, visits, providers, sample]
 - **Type:** Specialist consult (first visit; self-requested referral via Dr. Chen's office in May)
 - **Key findings:** Reviewed full lipid history, family history (father MI at 52), and the January Lp(a) of 78 nmol/L. Agreed a coronary artery calcium score would clarify risk before intensifying therapy. Discussed possible next steps depending on result (higher-intensity statin, ezetimibe). Emphasized starting a consistent home BP log.
 - **Labs ordered:** None new
-- **Imaging ordered:** CAC scan (scheduled late June; result pending as of last update)
+- **Imaging ordered:** CAC scan (done late June 2026 per journal/2026-06.md; result pending as of last update)
 - **Prescriptions:** No changes
 - **Referrals:** None
 - **Action items:** Get CAC scan done; log home BP 2-3x/week (started 2026-06-01 in anticipation); bring wearable sleep data to follow-up

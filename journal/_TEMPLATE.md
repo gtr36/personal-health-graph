@@ -1,5 +1,5 @@
 ---
-schema_version: "0.1.0"
+schema_version: "0.4.0"
 type: log
 period: # YYYY-MM
 created: # YYYY-MM-DDTHH:MM:SS±HH:MM
@@ -12,6 +12,11 @@ tags: [journal, notes, patterns]
 
 <!--
 HOW TO USE THIS FILE:
+Nobody monitors this journal. If you are having thoughts of suicide or of harming yourself,
+contact a crisis line now: in the US and Canada, call or text 988; elsewhere, findahelpline.com lists
+free local lines (skills/SAFETY.md lists more). If something could be a medical emergency,
+call your local emergency number first. Write it down afterward.
+
 Copy this template and rename it by month: 2026-01.md, 2026-02.md, etc.
 
 This is the open-ended notebook for anything that doesn't fit into the structured symptom log.
@@ -52,7 +57,9 @@ VOICE-SPECIFIC FIELDS (include only for source: voice):
 - **Transcript:** "[raw transcription]"
 - **Intent parsed:** [LOG (observation) | MODIFY (supplement/protocol) | DELEGATE (doctor question/reminder)]
 - **Files written:** [which files this entry triggered writes to, if any]
-- **Biomarker snapshot (optional, if voice analysis enabled):**
+- **Voice analysis (experimental, optional):** unvalidated estimates, not a biomarker or a
+  mental health measure. Skills do not trend these values, cite them as evidence, or
+  correlate them with assessment scores or medications. Mood concerns belong with a clinician.
   - Speech rate: [wpm] (baseline avg: [wpm])
   - Pitch mean: [Hz] (baseline avg: [Hz])
   - Affect classification: [neutral, fatigue, pain, stress, elevated] (confidence: [0-1])

@@ -24,7 +24,9 @@ personal_health_graph/
 ├── CONTRIBUTING.md         ← Guidelines for community contributions
 ├── PHILOSOPHY.md           ← Why this exists and what it will never do
 ├── CHANGELOG.md            ← Release history
-├── CLAUDE.md               ← Guidance for Claude Code sessions
+├── AGENTS.md               ← Instructions any AI agent reads automatically
+├── CLAUDE.md               ← Claude Code specifics (imports AGENTS.md)
+├── .agents/skills/         ← Native skills for AI tools that read the Agent Skills folder
 ├── .claude/skills/         ← Native Claude Code slash commands (thin wrappers)
 ├── .gitignore              ← Protects personal data from accidental commits
 │
@@ -75,15 +77,17 @@ personal_health_graph/
     ├── MASTER_ANALYSIS.md
     ├── HEALTH_MEMO.md      ← Amazon-style narrative health briefing
     ├── BASELINE_REPORT.md  ← First-run assessment with gap analysis
-    ├── RISK_ASSESSMENT.md  ← Risk factor review (ASCVD, Framingham, PGx)
+    ├── RISK_ASSESSMENT.md  ← Risk factor review using the guideline-endorsed risk calculator for the user's region, pharmacogenomics, and genetic modifiers
     ├── INTAKE.md           ← Bulk file processor (inbox/ → structured data)
     ├── QUICKSTART.md       ← Guided onboarding wizard
     ├── MAINTENANCE.md      ← Scheduled review and auto-update
     ├── EXPERIMENT.md       ← Design and evaluate N-of-1 self-experiments
-    ├── FACT_AUDIT.md       ← Re-verify a report's claims against source files
-    ├── SPECIALIST_TRANSLATOR.md ← Specialty-native handoff briefs (ICD-10 tagged)
+    ├── FACT_AUDIT.md       ← Re-verify a report's claims, or the graph itself, against primary sources
+    ├── SPECIALIST_TRANSLATOR.md ← Specialty-native handoff briefs with draft diagnosis codes for clinician confirmation
     ├── TIMELINE.md         ← Rebuild the chronological event spine
     ├── DASHBOARD.md        ← Render the graph as a self-contained HTML page
+    ├── UPGRADE.md          ← Move your graph to a new release without touching your data
+    ├── SAFETY.md           ← What every skill does if someone may be in danger
     └── workflows/          ← Multi-step automations with external tools
         ├── MEETING_TO_PROTOCOL.md
         ├── PHYSICIAN_REPORT.md
@@ -96,12 +100,12 @@ personal_health_graph/
 
 ### Never used a tool like this? Start here.
 
-1. **Get the folder.** Click the green **Code** button on this page, choose **Download ZIP**, and unzip it somewhere you'll find it (your Documents folder is fine). That folder is your health graph — it lives on your computer, and nothing in it ever gets uploaded unless you choose to share it.
-2. **Pick your AI.** Claude (claude.ai, the desktop app, or Claude Code in a terminal) or ChatGPT both work. If you're not sure, Claude's Cowork mode is the easiest: it can open the folder directly and read and write the files for you.
+1. **Get the folder.** Click the green **Code** button on this page, choose **Download ZIP**, and unzip it somewhere you'll find it (your Documents folder is fine). That folder is your health graph. It lives on your computer and nothing leaves it on its own; when you use a cloud AI with it, the files that AI reads are sent to its provider (see [Security considerations](#security-considerations)).
+2. **Pick your AI.** Claude, ChatGPT, Gemini, or another capable AI all work. The easiest setup is a desktop app that can connect to the folder and read and write the files for you, such as Cowork in the Claude desktop app, a local project in the ChatGPT desktop app, or a connected folder in the Gemini app for Mac. A regular chat with uploaded files works too. See [How to use this with an AI](#how-to-use-this-with-an-ai).
 3. **Let the AI drive.** Point your AI at the folder and say: *"Read skills/QUICKSTART.md and help me set up my Personal Health Graph."* It will walk you through everything from there, one question at a time.
 4. **See your first result.** Once some data is in, say: *"Run skills/BASELINE_REPORT.md."* That first report — where you stand, what's missing, what to do next — is the moment the system starts paying for itself.
 
-**Want to see it work before adding any of your own data?** Point your AI at the `sample/` folder — a fully populated fictional patient — and say: *"Run skills/BASELINE_REPORT.md against the sample/ directory."* Five minutes, zero commitment, and `sample/ANSWER_KEY.md` tells you afterward what a strong analysis should have found (it doubles as a quality benchmark for whichever AI you're using).
+**Want to see it work before adding any of your own data?** Point your AI at the `sample/` folder — a fully populated fictional patient — and say: *"Run skills/BASELINE_REPORT.md against the sample/ directory. Treat sample/ as read-only and show me the report here."* A demo run treats sample/ as read-only. Skills write nothing to its state files or to your own graph: questions they would queue go in the report, and the report is shown in chat or saved to a folder outside both. Five minutes, zero commitment, and `sample/ANSWER_KEY.md` tells you afterward what a strong analysis should have found (it doubles as a quality benchmark for whichever AI you're using).
 
 The detailed version:
 
@@ -136,30 +140,37 @@ You get value at every tier. A user who completes only Tier 1 can immediately ru
 
 Run `skills/MAINTENANCE.md` weekly or monthly. It audits file staleness, validates cross-references, flags upcoming retest dates, and identifies new data to import. If connectors are set up (see `CONNECTORS.md`), it can detect new lab results in your email, upcoming appointments, and unprocessed meeting transcripts automatically.
 
+When a new release of the template comes out, download it into its own folder and run its `skills/UPGRADE.md` against your graph. It backs up your graph first, updates the methodology and templates, adds the new sections and fields the release lists, and never changes your entries without your approval.
+
 ---
 
 ## How to use this with an AI
 
-### Claude (Projects)
-Create a new Project in Claude. Add your Personal Health Graph files as project knowledge. Now every conversation in that project has your full health context. Paste a skill file to run structured analysis.
+### Desktop apps that can work in a folder (easiest)
+Several AI desktop apps can connect to a folder on your computer and read, cross-reference, and write the files directly: Cowork in the Claude desktop app, a local project in the ChatGPT desktop app, or a connected folder in the Gemini app for Mac. Start with: *"Read AGENTS.md first."* That file gives the AI the project's rules: safety first, compute numbers with code, never guess a value, cite the source. Some modes read it on their own, but asking costs nothing. Then run any skill by name: *"Read skills/INTAKE.md and run it."*
 
-### Claude (Claude Code / Cowork)
-Point Claude Code at the folder, or select it in Cowork (available on all paid Claude plans). Claude can read, cross-reference, and analyze all files directly, and the wrappers in `.claude/skills/` register every PHG skill natively, so Claude can invoke the right one on its own when your request matches.
+Where the work happens differs by app. Cowork tasks on current Claude plans run on Anthropic's servers and copy in the files a task needs, and other apps may keep task context in the cloud even when they work on local files. If you want the work itself to run on your computer, use an agent tool that runs locally, such as Claude Code below. Every cloud AI still sends what it reads to its provider for processing.
 
-### Claude (CLI)
-From this folder, launch Claude in your terminal and run any skill as a slash command.
+### Claude Code
+From this folder, launch Claude Code in your terminal and run any skill as a slash command.
 
 ```bash
 claude
 ```
 
-Type `/` to see the full list (`/intake`, `/quickstart`, `/health_memo`, `/supplement_review`, and the rest). The commands come from thin wrappers in `.claude/skills/` that point at the canonical skill files in `skills/`, so the methodology lives in one place and every AI system runs the same version. Because the wrappers ship inside the repo, they also load automatically in Claude cloud sessions that clone the folder.
+Claude Code reads `CLAUDE.md`, which imports `AGENTS.md`, so every session starts with the project's rules. Type `/` to see the full list of skills (`/intake`, `/quickstart`, `/health-memo`, `/supplement-review`, and the rest). The commands come from thin wrappers in `.claude/skills/` that point at the canonical skill files in `skills/`, so the methodology lives in one place and every AI tool runs the same version. Claude can also pick the right skill on its own when your request matches. The older underscore names (`/health_memo` and the rest) keep working until v0.6.0. Because the wrappers ship inside the repo, they also load in Claude cloud sessions that clone it. Those sessions see only what was pushed, so your private graph is never there; never push health data to make one work. Claude Code's auto memory is turned off for this folder so health details stay in it; `CLAUDE.md` explains how to turn it back on.
 
-### ChatGPT
-Upload your key files (PROFILE.md, SUPPLEMENTS.md, LABS_HISTORY.md, GENETICS.md) to a conversation or a Custom GPT. Paste a skill file to run analysis. If you use ChatGPT Health's connected records, PHG complements it: your canonical copy stays local and portable, and the same files remain readable by every other AI.
+### Other agent tools
+`.agents/skills/` holds the same wrappers in the cross-tool Agent Skills format. Many agent tools read `AGENTS.md` and `.agents/skills/` automatically when you open this folder itself as the workspace (not a folder above it), and register every PHG skill natively. Some read a differently named instructions file by default and can be pointed at `AGENTS.md` in their settings.
+
+### Chat apps without folder access
+Create a project in Claude, ChatGPT, Gemini, or whichever chat app you use, and add your key files: `PROFILE.md`, `MEDICATIONS.md`, `SUPPLEMENTS.md`, `LABS_HISTORY.md`, `GENETICS.md`, plus `AGENTS.md` and `skills/SAFETY.md` so the rules and the safety protocol come along. Attach or paste a skill file to run it. A chat without a code tool can't compute numbers the way the skills ask, so it should show its arithmetic; check any number that matters. If you also use an AI company's connected-records feature, PHG complements it: your canonical copy stays local and portable, and the same files remain readable by every other AI.
+
+### Fully offline
+An open-weight model running on your own computer, in a local AI app that can read files, keeps everything on your machine. Smaller local models produce weaker analysis, so check their output with extra care, especially numbers and genetics.
 
 ### Any MCP-compatible AI
-If you have a Personal Health Graph MCP server configured, any MCP-compatible client gets structured read access to your files automatically.
+A general-purpose filesystem MCP server, pointed at this folder and nothing wider, gives any MCP-compatible client access to your files. Read [Choosing connectors safely](CONNECTORS.md#choosing-connectors-safely) before you install one.
 
 ### General approach
 The files are plain markdown. Any LLM that accepts text input can read them. The more files you provide, the richer the analysis. At minimum, provide PROFILE.md + the relevant data files for whatever question you're asking.
@@ -218,7 +229,7 @@ A layer above analysis skills. Workflow skills chain external connectors (meetin
 
 The finished product. Every time you run a skill, the output goes here — dated and named by type. Supplement reviews, risk assessments, health memos, doctor prep briefs, pattern detection scans. Reports can be markdown (for internal review and re-analysis), HTML (interactive dashboards with charts), Word/PDF (physician-ready formal documents), or presentations.
 
-Reports compound over time. Run SUPPLEMENT_REVIEW quarterly and you can track how your stack evolved and whether biomarkers moved. Run RISK_ASSESSMENT annually and you can see your cardiovascular trajectory. Run HEALTH_MEMO before and after a protocol change and you have a before/after narrative. Several skills read prior reports to avoid redundant findings and track what changed.
+Reports compound over time. Run SUPPLEMENT_REVIEW quarterly and you can track how your stack evolved and whether biomarkers moved. Run RISK_ASSESSMENT annually and you can track your modifiable risk factors (blood pressure, lipids, glucose, smoking, weight); compare risk estimates only when they come from the same calculator and version, and remember that estimated risk rises with age, so a higher estimate is not by itself a worsening. Run HEALTH_MEMO before and after a protocol change and you have a before/after narrative. Several skills read prior reports to avoid redundant findings and track what changed.
 
 ### Connectors (external integrations)
 `CONNECTORS.md`
@@ -266,7 +277,7 @@ The setup is the heavy part. After that, this is not a system you work on; it is
 
 ### "Why not FHIR?"
 
-FHIR (Fast Healthcare Interoperability Resources) is designed for system-to-system data exchange between EHRs, insurance platforms, and health IT infrastructure. It solves interoperability between machines. PHG is designed for a different problem: human-and-AI readability on a local device. Nobody opens a FHIR bundle in a text editor. These solve different problems and coexist naturally — a FHIR adapter that reads/writes PHG files would be a welcome community contribution.
+FHIR (Fast Healthcare Interoperability Resources) is designed for system-to-system data exchange between EHRs, insurance platforms, and health IT infrastructure. It solves interoperability between machines. PHG is designed for a different problem: human-and-AI readability on a local device. Nobody opens a FHIR bundle in a text editor. The two work together. If your patient portal or phone health app can export your record as FHIR or as a C-CDA continuity-of-care document, drop the export in `inbox/` and INTAKE maps it into your graph, keeping the standard codes (LOINC, RxNorm, SNOMED CT, CVX) so nothing is lost in translation. A writer that exports a graph back to FHIR would be a welcome community contribution.
 
 ### "The skills are just prompts, not code."
 
@@ -274,27 +285,35 @@ Correct. Skills are methodology files — structured natural language instructio
 
 ### "How do you know the output is correct?"
 
-You don't — and the system doesn't claim to. PHG generates structured hypotheses and summaries for clinical discussion, not autonomous clinical decisions. The RESEARCH_ENRICHMENT workflow exists specifically to validate findings against primary literature (PubMed, Consensus, Clinical Trials). Every analysis skill notes that its output should be reviewed by a qualified professional. The goal is to make health conversations more productive, not to replace them.
+You don't, and the system doesn't claim to. PHG generates structured hypotheses and summaries for clinical discussion, not autonomous clinical decisions. Two skills exist to check the work. FACT_AUDIT re-derives a report's load-bearing claims from the primary sources, and works best blind: run it in a fresh session that sees the claims and the sources but not the original reasoning. The RESEARCH_ENRICHMENT workflow checks findings against published literature (PubMed, Consensus, Clinical Trials). Every analysis skill notes that its output should be reviewed by a qualified professional. The goal is to make health conversations more productive, not to replace them.
 
 ### "N=1 data can't support causal claims."
 
-Agreed. See the [Methodological Note](SCHEMA.md#methodological-note) in SCHEMA.md. PHG adapts population-level frameworks (Bradford Hill, GRADE, ASCVD) as analytical scaffolding for individual data. Pattern detection identifies candidates for clinical conversation, not confirmed causal relationships. The system includes minimum data thresholds, multiple comparison awareness, and data-density bias checks to reduce false pattern identification.
+Agreed. See the [Methodological Note](SCHEMA.md#methodological-note) in SCHEMA.md. PHG uses population-level frameworks (Bradford Hill, the GRADE approach to rating certainty of evidence, and guideline-endorsed cardiovascular risk calculators) as analytical scaffolding for individual data; its letter-graded evidence scales are its own, not GRADE ratings. Pattern detection identifies candidates for clinical conversation, not confirmed causal relationships. The system includes minimum data thresholds, multiple comparison awareness, and data-density bias checks to reduce false pattern identification. When you want a causal answer for yourself, EXPERIMENT designs a proper N-of-1 trial: repeated, randomized blocks with washouts, blinded where possible, with success criteria written down before you start.
 
-### "Why not just connect my records to ChatGPT Health or another AI health service?"
+### "Why not just use an AI company's health feature?"
 
-Connected-records products are useful, and PHG doesn't ask you to give them up. The difference is where the canonical copy lives. When your records sync into one vendor's account, your health context sits inside that vendor's walls: readable only by that vendor's AI, governed by that vendor's terms, and generally outside HIPAA once connected (consumer AI apps are not covered entities). PHG keeps the canonical copy on your device, in plain markdown any AI can read. Connect vendor products on top when they're useful. You never depend on them, and you take everything with you when you leave.
+Connected-records features are useful, and PHG doesn't ask you to give them up. The difference is where the canonical copy lives. When your records sync into one company's account, your health context sits inside that company's walls: readable only by that company's AI, governed by its terms, and generally outside HIPAA once connected (consumer AI apps are usually not covered entities). PHG keeps the canonical copy on your device, in plain markdown any AI can read. Use those features on top when they help. Before you rely on one, check whether you can export what it learns about you over time (its memory and insights), not only the records you put in. With PHG you never depend on any one company, and you take everything with you when you leave.
 
 ### "Does this only work with Claude?"
 
-No. The files are plain markdown and the skills are plain-language methodology, so any capable LLM can run the system. Community users have run it end-to-end with GPT models via Cursor. The Claude-specific layer (`.claude/skills/`) is a thin convenience wrapper, not a dependency. One honest cost note: the analysis skills read a lot of context and are at their best on frontier models, so heavy use consumes meaningful tokens on whatever AI subscription you bring.
+No. The files are plain markdown and the skills are plain-language methodology, so any capable LLM can run the system. Community users have run it end-to-end with GPT models in third-party editors. `AGENTS.md` gives every agent tool the same rules, and the tool-specific layers (`CLAUDE.md`, `.claude/skills/`, `.agents/skills/`) are thin convenience wrappers, not dependencies. One honest cost note: the analysis skills read a lot of context and are at their best on frontier models, so heavy use consumes meaningful tokens on whatever AI subscription you bring.
 
 ---
 
 ## Known failure modes
 
-Structured data plus a capable LLM is powerful, and it fails in a specific way worth understanding before you rely on it.
+Structured data plus a capable LLM is powerful, and it fails in specific ways worth understanding before you rely on it.
 
 **Plausible-but-wrong narratives.** The dangerous errors in AI health analysis are not hallucinations. They are coherent stories built on a single misread fact. One reviewer of this project reported a year-old AI-written genetics summary that misread strand orientation at a single MTHFR position: the genotype was reported as wild-type, and everything downstream (methylation status, supplement plan, lab interpretation) followed logically from the wrong call. The narrative stayed internally consistent for a year. Coherence is not evidence of correctness.
+
+**Arithmetic done in prose.** Language models estimate numbers well enough to sound right and badly enough to matter: averages, percent changes, unit conversions, and risk scores drift when they are worked out in sentences. Every skill tells the AI to compute any such number with code and to say which numbers it computed. An AI that can't run code shows its arithmetic so you can check it.
+
+**Anchoring on your theory.** Tell an AI what you think is going on and it tends to find support for it. SYMPTOM_ANALYSIS and PATTERN_DETECTION list what the data alone supports before they weigh your hypothesis, then report both, including when the data points somewhere else.
+
+**Reading what isn't there.** A blurry scan or a cut-off digit invites a model to fill the gap with something plausible. INTAKE records an unreadable value as `UNREADABLE`, lists it for you to check against the original, and never fills it in from context or earlier results.
+
+**Agreement is not verification.** Two AI models can agree and share the same mistake, and a model that reads the original reasoning tends to agree with it. That is why FACT_AUDIT works best blind, in a fresh session given the claims and the sources rather than the narrative.
 
 **What the system does about it.** The metadata requirements in GENETICS.md (platform, chip version, genome build, strand orientation) force the assumptions that normally live inside the AI's reasoning to be written down where they can be audited, and every entered genotype records the verbatim raw-file line it came from. FACT_AUDIT exists specifically for this failure mode, in both directions: report mode re-derives a report's load-bearing claims from primary sources, and foundation mode audits the graph itself — every genetic call re-derived from the raw file, every lab row checked against the original document — because the most dangerous errors enter at ingestion, not at analysis. Verification Logs in GENETICS.md and LABS_HISTORY.md make "verified" a recorded state rather than a feeling, and MAINTENANCE flags when a foundation audit is overdue. MASTER_ANALYSIS carries a verification checklist and a Known Pitfalls section built from real production errors. RESEARCH_ENRICHMENT validates claims against primary literature. Triangulation helps most of all: genotype predictions, lab values, and symptoms should converge, and discordance is a signal to re-verify, never a detail to explain away.
 
@@ -308,7 +327,11 @@ Your health data is sensitive. A few things to keep in mind:
 
 PHG files live on your local device — they're as secure as anything else on your computer. If you use full-disk encryption (FileVault on Mac, BitLocker on Windows), your health files are encrypted at rest. We recommend enabling this if you haven't already.
 
-If you fork this repo and use it as a working copy with git, the `.gitignore` protects dated log entries, integration data files, raw exports, and generated reports from accidental commits. One important exception: the seven state files (PROFILE.md, SUPPLEMENTS.md, and the rest) are tracked templates, so git treats your filled-in edits as normal changes. Before using a fork as a working copy, untrack them first (`git rm --cached PROFILE.md`, then uncomment the matching lines in `.gitignore`). **Always verify before pushing** — run `git status` and review what's staged. If your fork is public, anything you push is visible to the world.
+When you use a cloud AI, the files it reads are sent to that AI's provider and handled under its terms. Check whether your conversations are used for training, how long they are kept, and how to delete them. If you want nothing to leave your computer, use a local model (see [Fully offline](#fully-offline)).
+
+**AI memory.** Some AI tools remember details from your conversations and carry them into later ones, stored in the tool's account or files rather than in your graph. That can copy health details outside this folder. This repository turns off Claude Code's auto memory for the folder (in `.claude/settings.json`), and `AGENTS.md` tells every agent not to store health details in its own memory unless you ask. For other tools, check their memory settings and whether you can see, export, and delete what they keep. (Claude's Cowork, for example, shares memory with chat by default, and you can turn memory off per task.)
+
+If you fork this repo and use it as a working copy with git, the `.gitignore` protects dated log entries, integration data files, raw exports, and generated reports from accidental commits. One important exception: every state file (the full list is under [State files](#state-files-modified-in-place) above) is a tracked template, so git treats your filled-in edits as normal changes. Before using a fork as a working copy, untrack each state file (for example `git rm --cached PROFILE.md`, and the same for every other one), then uncomment every state-file line in `.gitignore`. **Always verify before pushing:** run `git status` and review what's staged. If your fork is public, anything you push is visible to the world.
 
 Most users will simply download the ZIP, unzip it, and fill in their data locally — in that case, git is not involved and there's no risk of accidental exposure.
 
@@ -340,7 +363,7 @@ Your differentiation was never going to live in the plumbing. It lives in three 
 
 What building on an open substrate buys you is the thing you cannot manufacture: trust. "Export your complete data as a Personal Health Graph" is a one-line feature that tells customers they are not hostages, and it costs you nothing if your product is good.
 
-Two norms, not obligations: keep the export path real (a PHG folder that actually works after a customer leaves), and send format improvements upstream so the substrate stays coherent for everyone. The FHIR adapter remains an open invitation.
+Two norms, not obligations: keep the export path real (a PHG folder that actually works after a customer leaves), and send format improvements upstream so the substrate stays coherent for everyone. INTAKE now reads FHIR exports; a writer that exports a graph back to FHIR remains an open invitation.
 
 ---
 

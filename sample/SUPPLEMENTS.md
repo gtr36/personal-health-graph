@@ -1,5 +1,5 @@
 ---
-schema_version: "0.3.0"
+schema_version: "0.4.0"
 type: state
 created: 2025-09-28T19:40:00-06:00
 updated: 2026-08-01T09:15:00-06:00
@@ -77,10 +77,10 @@ tags: [supplements, stack, active, sample]
 - **Cost:** $34/bottle (30-day supply) → ~$34/month
 - **Started:** 2026-04-05
 - **Reason:** Sleep quality; March sleep felt rough and a longevity newsletter recommended it
-- **Ingredients (per 2-capsule serving):** Magnesium oxide 200mg, L-theanine 200mg, melatonin 1mg, chamomile extract 150mg
+- **Ingredients (per 2-capsule serving):** Magnesium 200mg elemental (as magnesium oxide), L-theanine 200mg, melatonin 1mg, chamomile extract 150mg
 - **Linked labs:** None
 - **Linked genetics:** None
-- **Notes:** Paused 2026-08-01 for the consolidation experiment in EXPERIMENTS.md; resume decision due 2026-09-01. Subscription paused, not cancelled.
+- **Notes:** Paused 2026-08-01 for the consolidation experiment (EXP-002) in EXPERIMENTS.md; resume decision due 2026-09-01. Subscription paused, not cancelled.
 
 ### Pre-Workout Stack
 
@@ -89,6 +89,14 @@ tags: [supplements, stack, active, sample]
 ### As Needed
 
 - None
+
+## Nutrient Totals
+
+<!-- Not filled in yet. Analysis skills such as SUPPLEMENT_REVIEW compute these totals with code. -->
+
+| Nutrient | Sources (product: amount per day) | Daily total (computed) | Elemental or compound (minerals) | Upper level (authority, version, life stage) | Above the upper level? |
+|----------|-----------------------------------|------------------------|----------------------------------|----------------------------------------------|------------------------|
+| | | | | | |
 
 ## Discontinued
 

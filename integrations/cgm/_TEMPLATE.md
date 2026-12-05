@@ -1,10 +1,10 @@
 ---
-schema_version: "0.2.0"
+schema_version: "0.4.0"
 type: integration
 tier: summary
 period: # YYYY-MM
 source: # e.g., Dexcom Stelo via Clarity, Libre via LibreView, Levels
-target_range: # e.g., 70-140 mg/dL (note which convention you use)
+target_range: # band used for TIR, with units: the band your clinician set (diabetes or pregnancy), or a reference band such as 70-140 mg/dL, which is not a goal
 tags: [cgm, glucose, YYYY-MM]
 ---
 

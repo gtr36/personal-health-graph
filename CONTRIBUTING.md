@@ -25,6 +25,10 @@ Thanks for your interest in improving PHG. This is a community project — contr
 
 **Be accurate.** Health information must be correct. If you're adding clinical content, cite a primary source (peer-reviewed publication, clinical guideline, or authoritative database). Do not add health claims without evidence.
 
+**Name the guideline, don't freeze the number.** Thresholds, risk calculators, screening ages, and vaccine schedules change, and they differ by country. Where you can, write the instruction so the AI applies the current version of a named guideline ("use the risk categories in the current national cholesterol guideline") instead of hard-coding a value that will go stale. When a number is stable and essential, cite its source next to it. Keep a lab's reference range separate from any "optimal" target, and label targets with where they come from.
+
+**Keep the safety stop.** Every skill starts with the safety stop block from `skills/SAFETY.md`, copied verbatim. Pull requests that add a skill without it, or that weaken `skills/SAFETY.md`, will not be merged.
+
 **Be honest about limitations.** Every skill, integration, and connector has limitations. Document them. "This doesn't work for X" is more valuable than silence.
 
 **Don't add personal data.** Pull requests should never contain real health information — no real lab values, no real genetic data, no real patient information. Use placeholder values in examples.
@@ -33,9 +37,9 @@ Thanks for your interest in improving PHG. This is a community project — contr
 
 **Keep it AI-agnostic.** Skills should work with Claude, ChatGPT, Gemini, or any capable LLM. Don't write skills that depend on features specific to one model.
 
-**AI-specific on-ramps are welcome — as thin wrappers only.** Some AI systems support native skill or command structures (Claude Code's `.claude/skills/`, Cursor's commands, etc.). These can be added at the repo root as convenience layers for users of that specific system. The rule is simple: **the canonical skill always lives in `skills/`, and the AI-specific directory contains only thin pointer files that reference the canonical skill.** Never duplicate skill content across directories. This keeps the core template AI-agnostic while letting each AI system provide its best native UX. See `.claude/skills/` for the pattern (each wrapper is a `SKILL.md` with a one-line description and a pointer to the canonical file).
+**AI-specific on-ramps are welcome, as thin wrappers only.** Many AI tools load native skills or instructions from a folder: `.agents/skills/` (the cross-tool Agent Skills location) and `.claude/skills/` (Claude Code) ship with the template, and `AGENTS.md` carries the shared instructions most agent tools read automatically. Other tools' folders can be added at the repo root as convenience layers. The rule is simple: **the canonical skill always lives in `skills/`, and an AI-specific directory contains only thin pointer files that reference the canonical skill.** Never duplicate skill content across directories. This keeps the core template AI-agnostic while letting each AI system provide its best native experience. See `.agents/skills/` for the pattern: each wrapper is a `SKILL.md` with a `name` (lowercase letters, numbers, and hyphens, matching its folder), a `description` that says when to use it, and a pointer to the canonical file "at the root of this repository," because some tools resolve relative paths from the skill's own folder.
 
-**Follow the existing schema.** New files should include YAML frontmatter consistent with `SCHEMA.md`. New skills should follow the established format: frontmatter with reads/output_format, clear instructions for the LLM, structured output template, and important notes. When you add a new skill, add a matching thin wrapper at `.claude/skills/<name>/SKILL.md` (and in any other AI on-ramp directories that exist).
+**Follow the existing schema.** New files should include YAML frontmatter consistent with `SCHEMA.md`. New skills should follow the established format: frontmatter with reads/output_format, the safety stop block, clear instructions for the LLM, structured output template, and important notes. A skill that computes anything tells the AI to compute with code (see the Methodological Note in `SCHEMA.md`). When you add a new skill, add matching wrappers at `.agents/skills/<name>/SKILL.md` and `.claude/skills/<name>/SKILL.md` (and in any other AI on-ramp directories that exist), with identical content.
 
 ## What we're not looking for
 

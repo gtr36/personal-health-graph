@@ -4,7 +4,7 @@ Thanks for your interest in improving PHG. This is a community project — contr
 
 ## How to contribute
 
-1. **Fork the repository** to your own GitHub account.
+1. **Fork the repository** to your own GitHub account. Keep your own health data out of it: every fork of a public repository is public.
 2. **Create a branch** for your change (`git checkout -b my-improvement`).
 3. **Make your changes** and test them by running the relevant skills against sample data.
 4. **Submit a pull request** with a clear description of what you changed and why.

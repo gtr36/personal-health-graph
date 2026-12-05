@@ -9,7 +9,7 @@ file_count: 157
 # Personal Health Graph — Manifest
 
 ## Schema Version
-Schema 0.4.0 · Template release 0.5.1 (December 2026). See CHANGELOG.md for release history and SCHEMA.md for version history and migration notes.
+Schema 0.4.0 · Template release 0.5.2 (December 2026). See CHANGELOG.md for release history and SCHEMA.md for version history and migration notes.
 
 ## File Index
 

@@ -90,7 +90,7 @@ A file inside a template-owned folder that the release does not contain, and tha
 
 ### Step 6: Merge `.gitignore` and settings
 
-- `.gitignore`: start from the release version, then re-apply the user's own changes, such as state-file lines they uncommented to keep a fork private or rules they added. Never drop a rule that keeps personal data out of git.
+- `.gitignore`: start from the release version, then re-apply the user's own changes, such as state-file lines they uncommented to keep their data out of git, or rules they added. Never drop a rule that keeps personal data out of git.
 - `.claude/settings.json`: keep every value the user set; add a key from the release only where the user has not set it. Never touch `.claude/settings.local.json`.
 
 ### Step 7: Apply migrations

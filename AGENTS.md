@@ -109,7 +109,8 @@ Each skill has a thin wrapper in `.agents/skills/<name>/SKILL.md` (the cross-too
 
 ## Privacy
 
-- Never commit real personal health data. `.gitignore` protects dated logs, integration data, raw exports, reports, and the inbox, but the ten state files are tracked templates and are not protected once filled in. Untrack them (`git rm --cached <file>`) before using a fork as a private working copy, and check `git status` before every push.
+- Never commit real personal health data. `.gitignore` protects dated logs, integration data, raw exports, reports, and the inbox, but the ten state files are tracked templates and are not protected once filled in. Untrack them (`git rm --cached <file>`) and uncomment their lines in `.gitignore` before the first commit, and check `git status` before every push.
+- Never push real health data to a public repository or to any fork of one: every fork of a public repository is public. Before a push, check where it goes. If it is public, stop and tell the user.
 - Do not send graph content to any external service, search engine, or connector unless the user asked for that specific action. Never put personal data in a search query or URL.
 - Agent memory features can copy health details outside this folder. This repository turns off Claude Code's auto memory in `.claude/settings.json`. If your tool keeps its own memory, do not store health details there unless the user asks.
 

@@ -2,6 +2,17 @@
 
 All notable changes to the Personal Health Graph template. The `schema_version` in file frontmatter tracks the data schema; releases here track the template as a whole.
 
+## [0.5.2] - 2026-12-04
+
+Privacy fixes. No migration.
+
+- The README, AGENTS.md, CONTRIBUTING.md, and `.gitignore` say plainly that every fork of a public repository is public, so a fork is never the place for your data. The README's Security considerations section gives the safe options: a local copy from the ZIP, or a new private repository made with **Use this template**.
+- AGENTS.md tells agents never to push real health data to a public repository or a fork of one, and to check where a push goes first.
+- README: in the United States, HIPAA generally does not cover the copy of your records you share with a consumer AI app.
+- UPGRADE.md no longer describes a fork as a way to keep a graph private.
+
+**Check after upgrading.** UPGRADE lists this in its report and changes nothing: if your graph lives in a GitHub fork, move it (see Security considerations in the README).
+
 ## [0.5.1] - 2026-12-04
 
 Small fixes after 0.5.0. No migration.

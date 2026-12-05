@@ -4,6 +4,8 @@ type: integration
 tier: summary
 period: # YYYY-MM
 source: # Clue, Flo, Natural Cycles, Oura, Apple Health, manual, etc.
+created: # YYYY-MM-DDTHH:MM:SS±HH:MM
+updated: # YYYY-MM-DDTHH:MM:SS±HH:MM
 tags: [cycle, menstrual, fertility, YYYY-MM]
 ---
 

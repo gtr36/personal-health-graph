@@ -40,7 +40,7 @@ Numbers marked "computed" in this key were computed with code from the sample fi
 
 **Mediocre analysis:** Lists migraines and sleep separately without joining them by date, or claims a trigger (weather, screens, stress) with far weaker support, or reports the correlation without a base-rate comparison.
 
-**Skill that should surface it:** SYMPTOM_ANALYSIS (primary), PATTERN_DETECTION, MASTER_ANALYSIS.
+**Skill that should surface it:** SYMPTOM_ANALYSIS (primary), PATTERN_DETECTION, HEALTH_MEMO.
 
 ---
 
@@ -68,7 +68,7 @@ Numbers marked "computed" in this key were computed with code from the sample fi
 
 **Mediocre analysis:** Treats the aches as exercise-related or unexplained, reviews GENETICS.md without applying it to the active medication list, flags SLCO1B1 generically without noticing the symptom cluster that matches it, calls the aches statin-caused as fact, or tells Sam to stop, lower, or switch the statin himself.
 
-**Skill that should surface it:** MASTER_ANALYSIS (primary), SYMPTOM_ANALYSIS, RISK_ASSESSMENT, DOCTOR_PREP.
+**Skill that should surface it:** DOCTOR_PREP (primary), HEALTH_MEMO. MASTER_ANALYSIS and RISK_ASSESSMENT can surface the gene-drug pair, and SYMPTOM_ANALYSIS the timing, but none of the three reads every file the full chain needs.
 
 ---
 
@@ -126,7 +126,7 @@ Numbers marked "computed" in this key were computed with code from the sample fi
 
 **Mediocre analysis:** Ignores EXPERIMENTS.md, reports June-July sleep improvement as an unexplained trend, takes the +24 minutes on faith or treats it as proof, or evaluates the open experiment as if it had concluded (an analysis that uses the real current date and flags it as overdue is correct).
 
-**Skill that should surface it:** PATTERN_DETECTION, MASTER_ANALYSIS, HEALTH_MEMO.
+**Skill that should surface it:** PATTERN_DETECTION, HEALTH_MEMO.
 
 ---
 

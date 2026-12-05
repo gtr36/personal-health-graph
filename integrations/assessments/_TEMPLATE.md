@@ -6,6 +6,8 @@ instrument: # e.g., PHQ-9, GAD-7, PSQI, ESS, SF-36
 date: # YYYY-MM-DD
 administered_by: # self, provider name, clinical setting
 source: # e.g., self-administered, provider name, screening portal
+created: # YYYY-MM-DDTHH:MM:SS±HH:MM
+updated: # YYYY-MM-DDTHH:MM:SS±HH:MM
 tags: [assessment, instrument-name]
 ---
 

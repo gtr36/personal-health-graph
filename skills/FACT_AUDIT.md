@@ -14,9 +14,11 @@ reads:
   - symptoms/*.md
   - journal/*.md
   - TIMELINE.md
+  - DOCTOR_QS.md (visit log, for regimen verification in foundation mode)
 writes:
   - GENETICS.md (Verification Log entries, foundation mode only)
   - LABS_HISTORY.md (verification annotations and Verification Log entries, foundation mode only)
+  - GENETICS.md, LABS_HISTORY.md, MEDICATIONS.md, SUPPLEMENTS.md (corrections to discrepant rows, each applied only after the user confirms it; foundation mode only)
 default_range: one report per audit (report mode) or the full graph (foundation mode)
 output_format: claim-by-claim or row-by-row audit with verdicts
 saves_to: reports/fact_audit_YYYY-MM-DD.md (report mode) | reports/foundation_audit_YYYY-MM-DD.md (foundation mode)

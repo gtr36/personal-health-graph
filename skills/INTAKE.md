@@ -11,6 +11,7 @@ reads:
   - GENETICS.md (to avoid duplicating existing variant entries)
   - SUPPLEMENTS.md (to cross-reference supplement mentions in records)
   - DOCTOR_QS.md (to avoid duplicating queued questions)
+  - EXPENSES.md (to check whether the user tracks expenses)
   - integrations/*/README.md (for format guidance per integration type)
 writes:
   - LABS_HISTORY.md (append new biomarker rows)
@@ -19,6 +20,7 @@ writes:
   - MEDICATIONS.md (active and discontinued medications from records and pharmacy lists, including non-prescription injectables; changes from capture notes only after confirmation)
   - PROFILE.md (update conditions, allergies, vaccinations, dental, vision, hearing, environmental, reproductive health if new info found)
   - DOCTOR_QS.md (questions captured in notes, and questions raised by genetic results)
+  - EXPENSES.md (costs from insurance and billing documents, only if the user tracks expenses)
   - symptoms/YYYY-MM.md and journal/YYYY-MM.md (new entries from capture notes, appended)
   - integrations/labs/*.md (new lab panel summaries)
   - integrations/genetics/*.md (new genetic summaries)

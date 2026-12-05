@@ -10,6 +10,8 @@ report_date: # YYYY-MM-DD
 panel_name: # e.g., "Comprehensive Panel", "Lipid Panel", "Thyroid Panel"
 fasting: # true | false
 source_file: # path to raw PDF in integrations/raw/ (if archived)
+created: # YYYY-MM-DDTHH:MM:SS±HH:MM
+updated: # YYYY-MM-DDTHH:MM:SS±HH:MM
 tags: [labs, provider-name, YYYY-MM]
 ---
 

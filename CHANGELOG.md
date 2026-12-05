@@ -2,6 +2,15 @@
 
 All notable changes to the Personal Health Graph template. The `schema_version` in file frontmatter tracks the data schema; releases here track the template as a whole.
 
+## [0.5.1] - 2026-12-04
+
+Small fixes after 0.5.0. No migration.
+
+- LABS_HISTORY.md: the annotation examples are replaced with generic, invented ones.
+- sample/ANSWER_KEY.md credits only skills that read every file a finding needs.
+- INTAKE and FACT_AUDIT list every file they read and write, and six integration templates gain `created` and `updated` fields.
+- The 0.5.0 notes state the PHQ-9 item 9 trigger as the skills apply it.
+
 ## [0.5.0] - 2026-12-04
 
 The trust release. Every skill now knows what to do when someone may be in danger, the clinical guidance names its sources and is brought current with the 2025 and 2026 guidelines, the graph works with more AI tools, and the accuracy rules that used to live in reviewers' heads are written into the skills. Fully additive: no data migration. To bring an existing graph up to date, download this release into its own folder and run its `skills/UPGRADE.md`.
@@ -12,7 +21,7 @@ The trust release. Every skill now knows what to do when someone may be in dange
 - Every skill opens with the same safety stop block, and `AGENTS.md` carries it for any agent that reads the folder.
 - Five rules hold for every task: never tell the user to start, stop, or change a prescription dose (it becomes a question for the prescriber); never present output as a diagnosis; never lower the urgency of a finding because the user minimizes it; never turn a red-flag symptom into a self-experiment or a pattern to watch; never average, chart, or trend PHQ-9 item 9.
 - **Red flags first.** INTAKE, BASELINE_REPORT, DOCTOR_PREP, SPECIALIST_TRANSLATOR, SYMPTOM_ANALYSIS, PATTERN_DETECTION, and HEALTH_MEMO screen for red-flag symptoms before any analysis and put them at the top, and MASTER_ANALYSIS opens its report with any red flag in the files it reads; MAINTENANCE lists safety items first, outside its three-item limit. When DASHBOARD hands over its file, it names first any logged red-flag symptom the files do not show a clinician has heard about. EXPERIMENT runs a safety check before designing anything: medication interactions (prescription and over the counter), conditions recorded in PROFILE.md such as kidney or liver disease, pregnancy and breastfeeding, nutrient totals against the upper intake level, and red-flag targets, which are never experiment targets.
-- PHQ-9 item 9 is a safety flag, not a score: any positive answer starts the safety protocol whatever the total, and it is recorded exactly as answered, with clinician follow-up status, in INTAKE, PROFILE, the assessments guide and template, the dashboard, and specialist briefs.
+- PHQ-9 item 9 is a safety flag, not a score: a positive answer on a recent assessment, or on any assessment with no record that a clinician followed up, starts the safety protocol whatever the total. It is recorded exactly as answered, with clinician follow-up status, in INTAKE, PROFILE, the assessments guide and template, and specialist briefs; the dashboard never charts it.
 - Emergency guidance follows the issuing bodies: the American Heart Association's recheck rule for readings above 180/120, stroke and heart attack warning signs, sepsis signs, and critical lab flags that no clinician has followed up.
 - MEDICATIONS.md gains a "Taken Without a Prescription" section for injectables, research peptides, and other products used without a prescriber, with supplier and third-party testing fields. The AI records and flags; it never advises on sourcing, dosing, mixing, or injecting, and it queues interaction questions for a clinician.
 - EXPERIMENT's safety boundary extends to injectables, hormones, research peptides, unapproved drugs, and "not for human use" products.

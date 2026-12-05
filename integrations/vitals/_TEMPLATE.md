@@ -4,6 +4,8 @@ type: integration
 tier: summary
 period: # YYYY-MM
 source: # e.g., Omron Connect, Withings, Apple Health, KardiaMobile, manual
+created: # YYYY-MM-DDTHH:MM:SS±HH:MM
+updated: # YYYY-MM-DDTHH:MM:SS±HH:MM
 tags: [vitals, blood-pressure, weight, YYYY-MM]
 ---
 

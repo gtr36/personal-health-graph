@@ -197,18 +197,17 @@ symptoms/ for symptom correlations. List possible contributors as questions to c
 as explanations.
 
 Examples (invented values):
-- **ALT elevated (58 U/L, Sep 2025):** Isolated; AST, bilirubin, and albumin normal.
-  Possible contributors to check: daily cetirizine (see what NIH LiverTox and the drug
-  label actually report) and heavy lifting two days before the draw, since strenuous
-  exercise raises ALT, AST, and CK for a week or longer.
-  Next step: repeat ALT, AST, and CK after at least a week without strenuous exercise, and
-  raise it with the clinician if it persists.
-  Linked: MEDICATIONS.md (cetirizine entry), journal/ (training log).
+- **Ferritin low (11 ng/mL, Mar 2026):** Below the lab's range on one draw; hemoglobin
+  normal. Possible contributors to check: a mostly plant-based diet, regular blood
+  donation, and frequent use of over-the-counter pain relievers.
+  Next step: raise it with the clinician, who may repeat iron studies and look for a cause.
+  Linked: PROFILE.md (diet), MEDICATIONS.md (as-needed medicines).
 
-- **Transferrin saturation 51% (Sep 2025):** Above the level where current hemochromatosis
-  guidelines start evaluation. HFE H63D heterozygosity alone does not explain it.
-  Next step: repeat fasting iron studies with ferritin and discuss with the clinician.
-  Linked: GENETICS.md (HFE H63D heterozygous), PROFILE.md (no hemochromatosis diagnosis).
+- **Vitamin B12 at the low end of the range (230 pg/mL, Mar 2026):** On metformin for four
+  years. Long-term metformin use can lower B12, and the ADA Standards of Care suggest
+  checking it periodically (apply the current version).
+  Next step: ask the prescriber whether to repeat B12 or check methylmalonic acid.
+  Linked: MEDICATIONS.md (metformin entry).
 -->
 
 ## Verification Log

@@ -4,6 +4,8 @@ type: integration
 tier: summary
 period: # YYYY-MM
 source: # e.g., Cronometer export, MyFitnessPal, manual phase notes
+created: # YYYY-MM-DDTHH:MM:SS±HH:MM
+updated: # YYYY-MM-DDTHH:MM:SS±HH:MM
 tags: [nutrition, diet, YYYY-MM]
 ---
 
